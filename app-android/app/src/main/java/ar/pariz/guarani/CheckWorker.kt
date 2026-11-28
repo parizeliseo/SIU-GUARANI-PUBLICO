@@ -44,6 +44,7 @@ class CheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
                 } catch (e: Throwable) {
                     Store.setStatus(c, prof.id, "${Store.shortNow()} · Error en la revisión: ${e.javaClass.simpleName} ${e.message ?: ""}".trim())
                 }
+                Widget.actualizar(c)
             }
         }
         Scheduler.keepAlive(c)   // la revisión ya renovó la sesión: la cadena arranca de nuevo

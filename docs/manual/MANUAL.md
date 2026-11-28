@@ -162,6 +162,13 @@ Es el resumen de tu carrera, de arriba hacia abajo:
   promedio, aprobadas, finales pendientes y materias en curso. Debajo de cada número dice de
   dónde sale: por ejemplo, si el promedio lo informa Guaraní o lo calcula la app con tus notas
   aprobadas.
+- **Evolución de tus notas:** un gráfico con la nota de cada materia aprobada, en orden de
+  fecha, y la línea dorada de tu **promedio acumulado**. Tocá un punto para ver la materia, la
+  nota, la fecha y cómo quedaba tu promedio en ese momento.
+- **Simulá tu promedio:** escribí cuántas materias pensás aprobar y con qué nota, y la app te
+  dice cómo quedaría tu promedio. Abajo, poné el promedio que querés alcanzar y cuántas materias
+  te quedan, y te dice qué promedio necesitás en esas materias (o si ya lo tenés asegurado, o si
+  no alcanza ni con 10).
 - **Inscripciones abiertas ahora** (solo cuando hay alguna): las materias con mesa de examen o
   comisión habilitada, con el llamado y la fecha, y el botón **Inscribirme**, que abre la
   inscripción en Guaraní.
@@ -180,27 +187,37 @@ Es el resumen de tu carrera, de arriba hacia abajo:
 - **Documentos oficiales:** los PDF que ofrece tu Guaraní. Ver [Documentos PDF
   oficiales](#10-documentos-pdf-oficiales).
 
+![Evolución de tus notas y simulador](img/12-evolucion.png)
+*El gráfico de tus notas y el simulador de promedio.*
+
 ![Materias y calificaciones](img/04-materias.png)
 *Materias con buscador y filtros. El botón Compartir manda lo que estás filtrando.*
 
 ### Menú
 
 ![Pestaña Menú](img/05-menu.png)
-*Todas las secciones de tu Guaraní, ordenadas por tema.*
+*Todas las opciones de tu Guaraní, con las mismas secciones que la página.*
 
 Reúne todo lo que tiene tu Guaraní. Cada opción abre esa sección en la pestaña Guaraní, con tu
 sesión ya iniciada. Arriba muestra la institución y la carrera de la cuenta, y tiene un
 **buscador**: escribí, por ejemplo, *certificado* o *mesa* y quedan solo esas opciones.
 
-Las secciones de tu menú real aparecen después de la primera revisión, cambian según lo que
-ofrezca tu institución y se ordenan en grupos:
+Las opciones salen del menú real de tu Guaraní y aparecen después de la primera revisión.
+Están **todas**, también las que en la página quedan dentro de los desplegables, y agrupadas
+**igual que en la página**, con la cantidad de opciones de cada grupo:
 
-- **Inscripciones:** a materias, a exámenes y tus inscripciones.
-- **Reportes:** historia académica, plan de estudios, actuación provisoria, agenda,
-  inasistencias.
-- **Trámites:** certificados, constancias y datos personales.
-- **Comunicación:** mensajes y encuestas.
-- **Otras secciones:** lo que no entre en los grupos anteriores.
+- **Principal:** las opciones sueltas de la barra, como *Inscripción a Materias*, *Inscripción a
+  Exámenes*, *Mis datos personales* y *Cursos*.
+- **Reportes:** todas las que tenga tu institución. En el IUGNA, por ejemplo, son 13:
+  *Actuación provisoria*, *Agenda*, *Historia académica*, *Inasistencias*, *Mis inscripciones*,
+  *Cronograma de evaluaciones*, *Oferta de comisiones*, *Plan de estudios*, *Seguimiento de
+  Solicitud de Título*, *Seguimiento de Solicitud de Título en la Secretaría de Educación*,
+  *Seguimiento de Tesis*, *Reporte de Solicitudes de Readmisión* y *Promedio y porcentaje de
+  avance en la carrera*.
+- **Encuestas**, **Trámites** y cualquier otro desplegable que tenga tu Guaraní.
+
+Si después de actualizar a esta versión todavía ves el menú viejo, tocá **Actualizar** en el
+tablero: se arma de nuevo con la próxima revisión.
 
 Además, siempre están:
 
@@ -226,8 +243,30 @@ hacer acá: inscribirte, darte de baja, pedir un certificado, subir un archivo.
 
 ### Ajustes
 
-Está ordenada en tarjetas: **Cuenta**, **Datos de la cuenta**, **Revisiones**, **Avisos** y
-**Avanzado**. Está explicada opción por opción en [Ajustes, uno por uno](#16-ajustes-uno-por-uno).
+Está ordenada en tarjetas: **Cuenta**, **Datos de la cuenta**, **Revisiones**, **Avisos**,
+**Apariencia** y **Avanzado**. Está explicada opción por opción en [Ajustes, uno por
+uno](#16-ajustes-uno-por-uno).
+
+### Widget en la pantalla de inicio
+
+![Widget](img/13-widget.png)
+*El widget, con tu promedio, avance, aprobadas y próximo examen.*
+
+Para ver lo importante sin abrir la app: mantené apretado un lugar vacío de la pantalla de
+inicio → **Widgets** → **Guaraní al día**, y arrastralo. Muestra la cuenta activa:
+
+- **Promedio**, **avance** de la carrera y materias **aprobadas**.
+- El **próximo examen**, con cuántos días faltan.
+- Si hay una **inscripción abierta**, aparece en dorado debajo del nombre de la cuenta.
+- Cuándo se revisó por última vez. El botón **⟳** revisa Guaraní en el momento.
+
+Se actualiza solo después de cada revisión. Tocándolo se abre el tablero. Podés agrandarlo o
+achicarlo como cualquier widget.
+
+### Atajos del ícono
+
+Mantené apretado el ícono de la app y aparecen tres atajos: **Revisar ahora**, **Tablero** y
+**Guaraní**. Podés arrastrar cualquiera a la pantalla de inicio para tenerlo a un toque.
 
 ## 7. Los avisos
 
@@ -303,6 +342,11 @@ Hay tres formas:
 2. **Una parte:** elegí un filtro (por ejemplo *Aprobadas*) y tocá **Compartir**: se manda solo
    eso.
 3. **Una nota nueva:** en el aviso de *Nueva calificación*, tocá **Compartir**.
+
+Y para tenerlas en una **planilla**: en *Materias y calificaciones*, tocá **Exportar**. Se arma
+un archivo con código, materia, estado, nota, fecha y detalle de cada materia, listo para abrir
+en **Excel**, **Google Sheets** o LibreOffice, y Android te deja mandarlo a Drive, al correo o a
+otra app.
 
 Android te muestra las apps para mandarlo: WhatsApp, Telegram, Gmail, Drive, Mensajes… El texto
 queda así:
@@ -605,10 +649,17 @@ cómo salió. Es lo primero que conviene mirar si algo no anda.
 | Revisar solo con Wi-Fi | Para no gastar datos móviles. Sin Wi-Fi no hay revisión completa. |
 | Mantener la sesión abierta | Toca Guaraní cada 8 minutos para que la sesión no venza. Conviene dejarlo activado. |
 | Vigilancia permanente | Impide que Android cierre la app. Para teléfonos que frenan las apps en segundo plano. |
+| Silencio de noche (23 a 7 h) | Los avisos llegan igual, pero sin sonido ni vibración entre las 23 y las 7. A la mañana los ves todos. Viene apagado. |
 | **Revisar todas las cuentas ahora** | Revisa todas las cuentas en el momento. |
 | **Probar una notificación** | Manda un aviso de prueba de calificación, con su sonido. |
 | **Sonido de las calificaciones** | Abre la configuración de Android del canal *Calificaciones nuevas*: tono, vibración e importancia. |
 | **Permitir que funcione en segundo plano** | Le pide a Android que no le aplique ahorro de batería a la app. |
+
+### Apariencia
+
+| Opción | Para qué sirve |
+|---|---|
+| Tema | *Igual que el teléfono*, *Claro* u *Oscuro*. Cambia toda la app, también el tablero y el menú. |
 
 ### Avanzado (cuenta elegida)
 

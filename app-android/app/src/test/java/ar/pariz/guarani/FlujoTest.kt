@@ -42,7 +42,7 @@ class FlujoTest {
     }
 
     private fun resultado(pages: List<Scraper.Page>) = Scraper.Result(Scraper.State.OK, pages, pages.drop(1).map { it.url },
-        menu = listOf("Historia académica" to "https://guarani.ejemplo.edu.ar/autogestion/historia_academica"))
+        menu = listOf(Scraper.Opcion("Historia académica", "https://guarani.ejemplo.edu.ar/autogestion/historia_academica", "Reportes")))
 
     /** Segunda visita: Guaraní carga una nota de examen provisoria y aparece una inscripción a examen nueva. */
     private fun conNovedades(pages: List<Scraper.Page>) = pages.map { p ->

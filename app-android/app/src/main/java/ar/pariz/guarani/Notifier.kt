@@ -97,6 +97,7 @@ object Notifier {
             .setCategory(if (channel == CH_REC) NotificationCompat.CATEGORY_REMINDER else NotificationCompat.CATEGORY_STATUS)
             .setPriority(if (channel in setOf(CH_NOTAS, CH_INSC, CH_PLAN, CH_REC)) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
         if (subtexto.isNotBlank()) b.setSubText(subtexto.take(48))
+        if (channel != CH_VIG && Config.enSilencio(c)) b.setSilent(true)
         acciones.take(3).forEachIndexed { n, a ->
             b.addAction(0, a.etiqueta, abrir(id + 1 + n) { it.putExtra("hacer", a.hacer).putExtra("datos", a.datos).putExtra("nid", id) })
         }

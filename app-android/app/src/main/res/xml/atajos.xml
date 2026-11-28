@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Atajos al mantener apretado el ícono de la app. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="revisar" android:enabled="true" android:icon="@drawable/atajo_revisar"
+        android:shortcutShortLabel="@string/atajo_revisar" android:shortcutLongLabel="@string/atajo_revisar_largo">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="ar.pariz.guarani"
+            android:targetClass="ar.pariz.guarani.MainActivity">
+            <extra android:name="accion" android:value="revisar" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="tablero" android:enabled="true" android:icon="@drawable/atajo_tablero"
+        android:shortcutShortLabel="@string/atajo_tablero" android:shortcutLongLabel="@string/atajo_tablero_largo">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="ar.pariz.guarani"
+            android:targetClass="ar.pariz.guarani.MainActivity">
+            <extra android:name="tab" android:value="dash" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="guarani" android:enabled="true" android:icon="@drawable/atajo_guarani"
+        android:shortcutShortLabel="@string/atajo_guarani" android:shortcutLongLabel="@string/atajo_guarani_largo">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="ar.pariz.guarani"
+            android:targetClass="ar.pariz.guarani.MainActivity">
+            <extra android:name="tab" android:value="web" />
+        </intent>
+    </shortcut>
+</shortcuts>

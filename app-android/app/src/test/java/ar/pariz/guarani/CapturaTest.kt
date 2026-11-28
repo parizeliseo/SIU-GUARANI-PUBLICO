@@ -53,6 +53,26 @@ class CapturaTest {
         File(d.apply { mkdirs() }, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    /** El widget de la pantalla de inicio, armado con las mismas vistas que dibuja el teléfono. */
+    @Test fun widget() {
+        val d = dir ?: return
+        val c = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val prof = Profile("cw", "Licenciatura", "IUGNA — Instituto Universitario de Gendarmería Nacional", "https://siu.iugna.edu.ar/autogestion/", true)
+        Profiles.save(c, prof, null, null); Profiles.setActive(c, prof.id)
+        Store.putResumen(c, prof.id, org.json.JSONObject().put("promedio", 8.42).put("avance_pct", 46.7).put("ultima_revision", Store.nowIso()))
+        Store.put(c, prof.id, "materias", org.json.JSONArray().apply { repeat(14) { put(org.json.JSONObject().put("cat", "aprobada")) } })
+        val hoy = java.time.LocalDate.now(Store.TZ)
+        Store.put(c, prof.id, "calendario", org.json.JSONArray().put(org.json.JSONObject().put("fecha", hoy.plusDays(5).toString()).put("hora", "09:00").put("evento", "Examen: Instrumentos y Mediciones")))
+        Store.put(c, prof.id, "habilitaciones", org.json.JSONArray().put(org.json.JSONObject().put("tipo", "examen").put("materia", "Geopolítica").put("estado", "abierta")))
+        val v = Widget.vistas(c).apply(c, null)
+        val w = (360 * c.resources.displayMetrics.density).toInt(); val h = (130 * c.resources.displayMetrics.density).toInt()
+        v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+        v.layout(0, 0, w, h)
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        v.draw(Canvas(bmp))
+        File(d.apply { mkdirs() }, "widget.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     @Test fun pantallas() {
         if (dir == null) return
         val c = ApplicationProvider.getApplicationContext<android.content.Context>()

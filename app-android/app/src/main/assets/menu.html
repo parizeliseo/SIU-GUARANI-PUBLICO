@@ -72,8 +72,10 @@ var DESC={
  'historia':'Notas, actas y promedio','plan':'Materias de tu propuesta','provisoria':'Notas de actas sin cerrar',
  'mis inscrip':'Tus inscripciones y comprobantes','inscripci':'Anotarte o darte de baja','agenda':'Clases y evaluaciones',
  'inasist':'Tus faltas por materia','examen':'Mesas y turnos','cursada':'Comisiones y horarios','mensaje':'Avisos de la institución',
- 'encuesta':'Encuestas pendientes','dato':'Actualizar tus datos','certificad':'Pedir o descargar certificados','constancia':'Pedir o descargar constancias',
- 'cronograma':'Fechas de parciales','reporte':'Reportes y constancias','calendario':'Fechas del ciclo lectivo','perfil':'Tu perfil'
+ 'encuesta':'Respondé las encuestas de tus materias','cursos':'Cursos y capacitaciones','dato':'Actualizar tus datos','certificad':'Pedir o descargar certificados','constancia':'Pedir o descargar constancias',
+ 'cronograma':'Fechas de parciales','oferta de comisiones':'Comisiones, horarios y docentes','promedio y porcentaje':'Tu promedio y cuánto te falta',
+ 'seguimiento de solicitud de titulo en la secretaria':'Estado del título en el Ministerio','seguimiento de solicitud de titulo':'Estado de tu trámite de título',
+ 'seguimiento de tesis':'Estado de tu tesis o trabajo final','readmision':'Estado de tus pedidos de readmisión','reporte':'Reportes y constancias','calendario':'Fechas del ciclo lectivo','perfil':'Tu perfil'
 };
 // Íconos (Material Design, licencia Apache 2.0)
 var ICO={
@@ -102,11 +104,14 @@ var GRUPOS=[
 ];
 function norm(t){ return (t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
 function icono(t){ var n=norm(t);
+  if(/promedio|porcentaje|avance/.test(n)) return 'nota'; if(/oferta/.test(n)) return 'clock';
+  if(/titulo|tesis|readmision|seguimiento/.test(n)) return 'doc';
   if(/historia/.test(n)) return 'hist'; if(/plan/.test(n)) return 'plan'; if(/provisoria|actuaci|nota/.test(n)) return 'nota';
   if(/mis inscrip/.test(n)) return 'insc'; if(/examen|mesa/.test(n)) return 'exam'; if(/inscrip|cursada|comision/.test(n)) return 'insc';
   if(/agenda|cronograma|calendario|horario|inasist/.test(n)) return 'clock'; if(/certific|constancia|validador/.test(n)) return 'check';
   if(/dato|perfil|usuario/.test(n)) return 'person'; if(/mensaje|aviso/.test(n)) return 'mail'; if(/encuesta/.test(n)) return 'poll';
-  if(/contrase|recuper|clave/.test(n)) return 'key'; if(/ayuda|consulta/.test(n)) return 'help'; if(/ingres|acceso|acceder/.test(n)) return 'login';
+  if(/contrase|recuper|clave/.test(n)) return 'key';
+ if(/ayuda|consulta/.test(n)) return 'help'; if(/ingres|acceso|acceder/.test(n)) return 'login';
   return 'doc'; }
 function desc(t){ var n=norm(t); for(var k in DESC){ if(n.indexOf(k)>=0) return DESC[k]; } return ''; }
 function descPub(u){ for(var i=0;i<PUBLICO.length;i++){ if(u.indexOf(PUBLICO[i][1])>=0) return PUBLICO[i][2]; } for(var j=0;j<CUENTA.length;j++){ if(u.indexOf(CUENTA[j][1])>=0) return CUENTA[j][2]; } return ''; }
@@ -124,9 +129,14 @@ var CUENTA=[['Ingresar','acceso','Usuario y contraseña'],
  ['Olvidé mi contraseña','acceso/recuperar','Recuperarla o crear usuario'],
  ['Crear usuario para cursos','alta_usuario_cursos','Si no tenés usuario'],
  ['Ayuda y contacto','ayuda_menu','Formulario de consulta']];
-var SKIP=/(acceso|fecha_examen|horarios_cursadas|validador_certificados|ayuda_menu|alta_usuario|recuperar|logout|salir)/i;
+var SKIP=/(cambiar_perfil|cambiar_clave|cambiar_contrase|password|acceso|fecha_examen|horarios_cursadas|validador_certificados|ayuda_menu|alta_usuario|recuperar|logout|salir)/i;
 
 function fromData(name){ var m=[]; try{ m=JSON.parse(Android.get(name)); }catch(e){} return m.filter(function(x){ return x.titulo&&x.url; }); }
+// Nombre de un desplegable de Guaraní tal como se ve («Reportes»); el del usuario (su nombre) pasa a «Mi cuenta».
+function nombreSeccion(s){ s=(s||'').replace(/[▾▼⌄]/g,'').replace(/\s+/g,' ').trim();
+  if(!s) return ''; if(/^perfil/i.test(s)) return 'Perfil';
+  if(s.split(' ').length>=2 && s===s.toUpperCase() && /[A-ZÁÉÍÓÚÑ]/.test(s)) return 'Mi cuenta';
+  return s; }
 function grupo(titulo){ var g=document.createElement('div'); g.className='grupo'; var h=document.createElement('h2'); h.textContent=titulo; g.appendChild(h); return g; }
 
 function render(){
@@ -142,6 +152,16 @@ function render(){
     d.textContent='Inscripción a materias y exámenes, plan de estudios, historia académica, datos personales y alertas aparecen acá apenas la app entra a Guaraní con tu usuario por primera vez.';
     var b=document.createElement('button'); b.textContent='Ingresar a Guaraní'; b.onclick=function(){ Android.open(BASE+'acceso'); };
     d.appendChild(document.createElement('br')); d.appendChild(b); a.appendChild(d);
+  } else if(menu.some(function(m){ return m.seccion; })){
+    // Igual que en Guaraní: primero las opciones sueltas de la barra y después cada desplegable
+    // (Reportes, Encuestas, Trámites…) con todas sus opciones, en el mismo orden que la página.
+    var sueltas=[], secs={}, ordenS=[];
+    menu.forEach(function(m){ var sn=nombreSeccion(m.seccion);
+      if(!sn){ sueltas.push(m); return; } if(!secs[sn]){ secs[sn]=[]; ordenS.push(sn); } secs[sn].push(m); });
+    function poner(titulo, l){ if(!l.length) return; var g=grupo(titulo+' · '+l.length);
+      l.forEach(function(m){ g.appendChild(item(m.titulo, m.url, desc(m.titulo))); }); a.appendChild(g); }
+    poner('Principal', sueltas);
+    ordenS.forEach(function(sn){ poner(sn, secs[sn]); });
   } else {
     var cajas={}, orden=GRUPOS.map(function(g){ return g[0]; }).concat(['Otras secciones']);
     menu.forEach(function(m){ var n=norm(m.titulo+' '+m.url), k='Otras secciones';

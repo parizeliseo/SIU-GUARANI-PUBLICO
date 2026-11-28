@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícono de atajo: círculo verde de la app con el símbolo en blanco. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+  <path android:fillColor="#1F5C4A" android:pathData="M24,0a24,24 0 1,0 0,48a24,24 0 1,0 0,-48z"/>
+  <group android:translateX="12" android:translateY="12" android:scaleX="1.0" android:scaleY="1.0">
+    <path android:fillColor="#FFFFFF" android:pathData="M3,13h8V3H3v10zM3,21h8v-6H3v6zM13,21h8V11h-8v10zM13,3v6h8V3h-8z"/>
+  </group>
+</vector>

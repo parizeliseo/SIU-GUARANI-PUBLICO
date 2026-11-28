@@ -76,6 +76,29 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
 .alert{background:var(--bad-bg);color:var(--bad);border-radius:var(--r);padding:13px 15px;margin-bottom:12px;font-size:.9rem;line-height:1.4}
 .alert b{display:block;margin-bottom:2px}
 .empty{color:var(--muted);font-size:.88rem;padding:6px 0}
+.btns{display:flex;gap:6px}
+/* ---------- evolución y simulador ---------- */
+.graf svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.graf .eje{stroke:var(--line);stroke-width:1}
+.graf .et{fill:var(--muted);font-size:9px}
+.graf .acum{fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.graf .area{fill:var(--brand);opacity:.08}
+.graf circle{fill:var(--brand);stroke:var(--panel);stroke-width:1.5;cursor:pointer}
+.graf circle.sel{fill:var(--gold);stroke:var(--brand);stroke-width:2}
+@media (prefers-color-scheme: dark){ .graf circle{fill:#6FD3A4} }
+.graf-l{display:flex;gap:14px;flex-wrap:wrap;font-size:.74rem;color:var(--muted);margin-top:6px}
+.graf-l i{display:inline-block;vertical-align:middle;margin-right:5px}
+.graf-l .pto{width:8px;height:8px;border-radius:50%;background:var(--brand)}
+.graf-l .lin{width:16px;height:3px;border-radius:2px;background:var(--gold)}
+.graf-sel{font-size:.84rem;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--soft);min-height:2.2em}
+.sim{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.sim h3{font-size:.95rem;margin:0 0 8px}
+.sim-f{font-size:.9rem;line-height:2.1}
+.sim-f input{width:4.2em;font:inherit;font-weight:700;text-align:center;padding:4px 4px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+.sim-r{font-size:.9rem;margin:2px 0 12px;padding:9px 11px;border-radius:11px;background:var(--brand-l);color:var(--brand-d);font-weight:600;line-height:1.4}
+@media (prefers-color-scheme: dark){ .sim-r{color:#CDEBDD} }
+.sim-r.mal{background:var(--bad-bg);color:var(--bad)}
+.sim-r.bien{background:var(--ok-bg);color:var(--ok)}
 
 /* ---------- indicadores ---------- */
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
@@ -201,6 +224,24 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
   <section id="resumen"><div class="sec-t">Resumen de la carrera</div>
   <div class="kpis" id="kpis"></div></section>
 
+  <section class="card" id="rend" hidden>
+    <div class="card-h"><h2><span class="ic" data-ico="chart"></span>Evolución de tus notas</h2></div>
+    <p class="hint" id="rend-hint"></p>
+    <div class="graf" id="graf"></div>
+    <div class="graf-l"><span><i class="pto"></i>Nota de cada materia</span><span><i class="lin"></i>Promedio acumulado</span></div>
+    <div class="graf-sel" id="graf-sel">Tocá un punto para ver la materia.</div>
+
+    <div class="sim">
+      <h3>Simulá tu promedio</h3>
+      <div class="sim-f">Si apruebo <input id="s-n" type="number" inputmode="numeric" min="1" max="60" value="1"> materia(s) con
+        <input id="s-nota" type="number" inputmode="decimal" min="4" max="10" step="0.5" value="8"></div>
+      <div class="sim-r" id="s-r"></div>
+      <div class="sim-f">Para llegar a un promedio de <input id="m-obj" type="number" inputmode="decimal" min="4" max="10" step="0.1" value="8">
+        en las <input id="m-n" type="number" inputmode="numeric" min="1" max="80" value="5"> materias que me quedan</div>
+      <div class="sim-r" id="m-r"></div>
+    </div>
+  </section>
+
   <section class="card abiertas" id="abiertas" hidden>
     <div class="card-h"><h2><span class="ic" data-ico="bell"></span>Inscripciones abiertas ahora</h2></div>
     <p class="hint">Materias con mesa de examen o comisión habilitada en Guaraní. Te avisa cada vez que se abre una.</p>
@@ -220,7 +261,7 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
 
 
   <section class="card" id="materias">
-    <div class="card-h"><h2><span class="ic" data-ico="book"></span>Materias y calificaciones</h2><button class="btn pri" id="share-btn">Compartir</button></div>
+    <div class="card-h"><h2><span class="ic" data-ico="book"></span>Materias y calificaciones</h2><div class="btns"><button class="btn" id="csv-btn" title="Planilla para Excel o Google Sheets">Exportar</button><button class="btn pri" id="share-btn">Compartir</button></div></div>
     <input class="search" id="q" type="search" placeholder="Buscar materia o código" autocomplete="off">
     <div class="filters" id="filtros"></div>
     <div id="mat-l"></div>
@@ -310,6 +351,60 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     k.appendChild(kpi('En curso',String(cur),'este período'));
   }
 
+  // ---------- Evolución de notas y simulador ----------
+  function notasAprobadas(mats){
+    return mats.filter(function(m){ var c=cat(m); var n=Number(String(m.nota).replace(',','.'));
+        return (c==='aprobada'||c==='promocionada')&&m.nota!==null&&m.nota!==''&&!isNaN(n)&&n>=1&&n<=10; })
+      .map(function(m){ return {m:m.materia, n:Number(String(m.nota).replace(',','.')), f:m.fecha||''}; })
+      .sort(function(a,b){ return a.f<b.f?-1:a.f>b.f?1:0; });
+  }
+  function rendimiento(r,mats){
+    var ns=notasAprobadas(mats); st.notas=ns; st.restan=mats.filter(function(m){ var c=cat(m); return c!=='aprobada'&&c!=='promocionada'; }).length;
+    $('rend').hidden=ns.length<1; if(!ns.length) return;
+    var suma=ns.reduce(function(a,x){ return a+x.n; },0), prom=suma/ns.length;
+    $('rend-hint').textContent=ns.length+' notas aprobadas · promedio '+num(prom,2)+(r.promedio_origen==='guarani'&&Math.abs(Number(r.promedio)-prom)>0.01?' (Guaraní informa '+num(r.promedio,2)+')':'');
+    grafico(ns);
+    if(!st.simTocado){ $('m-n').value=Math.max(1,st.restan||5); $('m-obj').value=Math.min(10,Math.ceil(prom+0.5)); }
+    simular();
+  }
+  function grafico(ns){
+    var W=320,H=150,L=22,R=8,T=8,B=20, mn=Math.min(4,Math.floor(Math.min.apply(null,ns.map(function(x){return x.n;})))), mx=10;
+    var x=function(i){ return ns.length<2?(L+(W-L-R)/2):L+i*(W-L-R)/(ns.length-1); }, y=function(v){ return T+(mx-v)*(H-T-B)/(mx-mn); };
+    var NS='http://www.w3.org/2000/svg', svg=document.createElementNS(NS,'svg'); svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    svg.setAttribute('role','img'); svg.setAttribute('aria-label','Evolución de '+ns.length+' notas');
+    function nodo(t,a){ var e=document.createElementNS(NS,t); for(var k in a) e.setAttribute(k,a[k]); svg.appendChild(e); return e; }
+    for(var v=mn; v<=mx; v+=2){ nodo('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),'class':'eje'}); var t=nodo('text',{x:2,y:y(v)+3,'class':'et'}); t.textContent=v; }
+    var acc=0, pts=ns.map(function(p,i){ acc+=p.n; return [x(i), y(acc/(i+1))]; });
+    if(pts.length>1){ nodo('path',{d:'M'+pts.map(function(p){return p.join(',');}).join('L')+'L'+pts[pts.length-1][0]+','+(H-B)+'L'+pts[0][0]+','+(H-B)+'Z','class':'area'});
+      nodo('path',{d:'M'+pts.map(function(p){return p.join(',');}).join('L'),'class':'acum'}); }
+    var a0=ns[0].f, a1=ns[ns.length-1].f;
+    if(a0){ var t0=nodo('text',{x:L,y:H-6,'class':'et'}); t0.textContent=corta(a0).slice(3); }
+    if(a1&&ns.length>1){ var t1=nodo('text',{x:W-R,y:H-6,'class':'et','text-anchor':'end'}); t1.textContent=corta(a1).slice(3); }
+    var r=ns.length>40?2.6:ns.length>20?3.2:4;
+    ns.forEach(function(p,i){ var c=nodo('circle',{cx:x(i),cy:y(p.n),r:r}); var tt=document.createElementNS(NS,'title'); tt.textContent=p.m+': '+p.n; c.appendChild(tt);
+      c.addEventListener('click',function(){ svg.querySelectorAll('circle.sel').forEach(function(e){ e.classList.remove('sel'); }); c.classList.add('sel');
+        var ac=ns.slice(0,i+1).reduce(function(a,q){return a+q.n;},0)/(i+1);
+        $('graf-sel').textContent=p.m+' · '+num(p.n,p.n%1?1:0)+(p.f?' · '+corta(p.f):'')+' — promedio hasta ahí: '+num(ac,2); }); });
+    var g=clear($('graf')); g.appendChild(svg);
+  }
+  function valor(id,mn,mx){ var v=Number(String($(id).value).replace(',','.')); return isNaN(v)?null:Math.max(mn,Math.min(mx,v)); }
+  function simular(){
+    var ns=st.notas||[]; if(!ns.length) return;
+    var suma=ns.reduce(function(a,x){ return a+x.n; },0), k=ns.length, prom=suma/k;
+    var n=valor('s-n',1,60), nota=valor('s-nota',4,10), sr=$('s-r');
+    if(n===null||nota===null){ sr.textContent='Completá la cantidad y la nota.'; sr.className='sim-r'; }
+    else { var nuevo=(suma+n*nota)/(k+n); var dif=nuevo-prom;
+      sr.textContent='Tu promedio pasaría de '+num(prom,2)+' a '+num(nuevo,2)+(Math.abs(dif)<0.005?' (igual).':dif>0?' (sube '+num(dif,2)+').':' (baja '+num(-dif,2)+').');
+      sr.className='sim-r'+(dif>0.004?' bien':dif<-0.004?' mal':''); }
+    var obj=valor('m-obj',4,10), m=valor('m-n',1,80), mr=$('m-r');
+    if(obj===null||m===null){ mr.textContent='Completá el promedio y las materias.'; mr.className='sim-r'; return; }
+    var nec=(obj*(k+m)-suma)/m;
+    if(nec>10){ var max=(suma+10*m)/(k+m); mr.textContent='No alcanza ni con 10 en todas: lo más alto posible es '+num(max,2)+'.'; mr.className='sim-r mal'; }
+    else if(nec<=4){ mr.textContent='Ya lo tenés: aprobando con 4 llegás a '+num((suma+4*m)/(k+m),2)+'.'; mr.className='sim-r bien'; }
+    else { mr.textContent='Necesitás un promedio de '+num(Math.ceil(nec*100)/100,2)+' en esas '+m+' materias.'; mr.className='sim-r'; }
+  }
+  ['s-n','s-nota','m-obj','m-n'].forEach(function(id){ $(id).addEventListener('input',function(){ if(id.charAt(0)==='m') st.simTocado=true; simular(); }); });
+
   function evento(ev){
     var d=fecha(ev.fecha); var row=el('div','ev');
     var dt=el('div','date'); dt.appendChild(el('b',null,d?d.getDate():'?')); dt.appendChild(el('span',null,d?MES[d.getMonth()]:'')); row.appendChild(dt);
@@ -383,6 +478,7 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
       var s=el('div','mat-s'); var sin=m.nota===null||m.nota===undefined||m.nota===''; s.appendChild(el('div','nota'+(sin?' sin':''),sin?'—':String(m.nota)));
       s.appendChild(el('span','pill '+c,ETI[c]||m.estado||'')); if(m.provisoria) s.appendChild(el('span','prov','PROVISORIA'));
       row.appendChild(s); row.onclick=function(){ row.classList.toggle('open'); }; l.appendChild(row); });
+    $('csv-btn').onclick=function(){ A('exportar'); };
     $('share-btn').onclick=function(){ var gg=st.filtro==='todas'?'':(g[2]?g[2][0]:''); A('share',gg); };
   }
 
@@ -415,7 +511,7 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     var firma=JSON.stringify([acc.id,r,mats,cal,nov.slice(0,90),docs,dip,hab]);
     if(!force&&firma===st.firma) return;  // nada cambió: no se redibuja (más fluido)
     st.firma=firma;
-    contar(cal,mats,nov,docs); indicadores(r,mats); abiertas(hab); fechas(cal); finales(mats); novedades(nov); materias(mats); otra(dip); documentos(docs);
+    contar(cal,mats,nov,docs); indicadores(r,mats); rendimiento(r,mats); abiertas(hab); fechas(cal); finales(mats); novedades(nov); materias(mats); otra(dip); documentos(docs);
     $('foot').textContent=(A('status')||'')+' · Guaraní al día no es una app oficial del SIU.';
   }
 
@@ -425,6 +521,7 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     bell:'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z',
     book:'M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z',
     school:'M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3 1 9l11 6 9-4.91V17h2V9L12 3z',
+    chart:'M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z',
     pdf:'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z'};
   document.querySelectorAll('[data-ico]').forEach(function(e){ e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO[e.getAttribute('data-ico')]+'"/></svg>'; });
 

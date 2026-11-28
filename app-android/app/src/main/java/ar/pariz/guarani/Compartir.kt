@@ -63,6 +63,38 @@ object Compartir {
         return sb.toString().trim()
     }
 
+    /**
+     * Planilla de materias para Excel, LibreOffice o Google Sheets: separada con «;» (como espera Excel en
+     * español), con BOM UTF-8 para que respete los acentos y con la nota como número con coma decimal.
+     */
+    fun csv(institucion: String, carrera: String, materias: JSONArray): String {
+        fun campo(s: String): String { val t = s.replace("\r", " ").replace("\n", " ").trim()
+            return if (t.any { it == ';' || it == '"' }) "\"" + t.replace("\"", "\"\"") + "\"" else t }
+        val sb = StringBuilder("\uFEFF")
+        sb.append("Institución;").append(campo(institucion)).append("\r\n")
+        sb.append("Carrera;").append(campo(carrera)).append("\r\n\r\n")
+        sb.append("Código;Materia;Estado;Nota;Fecha;Detalle\r\n")
+        for (i in 0 until materias.length()) {
+            val o = materias.optJSONObject(i) ?: continue
+            val nota = o.opt("nota").let { if (it == null || it == JSONObject.NULL) "" else it.toString().replace('.', ',') }
+            val f = o.optString("fecha").takeIf { it.length >= 10 }?.let { fecha(it.take(10)) } ?: ""
+            sb.append(listOf(o.optString("codigo"), o.optString("materia"), o.optString("estado"), nota, f, o.optString("detalle"))
+                .joinToString(";") { campo(it) }).append("\r\n")
+        }
+        return sb.toString()
+    }
+
+    /** Guarda la planilla en la caché de la app y abre «Compartir» (Drive, correo, WhatsApp, Excel…). */
+    fun enviarPlanilla(c: Context, nombre: String, contenido: String) {
+        val dir = java.io.File(c.cacheDir, "exportes").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
+        val f = java.io.File(dir, nombre.replace(Regex("[^A-Za-z0-9áéíóúñÁÉÍÓÚÑ _.-]"), "").ifBlank { "notas" } + ".csv")
+        f.writeText(contenido, Charsets.UTF_8)
+        val uri = androidx.core.content.FileProvider.getUriForFile(c, c.packageName + ".archivos", f)
+        val i = Intent(Intent.ACTION_SEND).setType("text/csv").putExtra(Intent.EXTRA_STREAM, uri)
+            .putExtra(Intent.EXTRA_SUBJECT, "Mis calificaciones").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        c.startActivity(Intent.createChooser(i, "Exportar planilla").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
     fun enviarTexto(c: Context, texto: String, titulo: String = "Compartir calificaciones") {
         val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, texto)
         c.startActivity(Intent.createChooser(i, titulo).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

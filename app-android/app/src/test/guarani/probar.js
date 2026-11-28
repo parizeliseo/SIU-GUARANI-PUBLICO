@@ -18,7 +18,7 @@ const estable = async (p) => { let last = -1, same = 0; for (let i = 0; i < 40; 
     const c1 = await p.evaluate(ACTIONS.replace('FASE', '1'));
     if (c1) { await p.waitForTimeout(700); await estable(p); const c2 = await p.evaluate(ACTIONS.replace('FASE', '2')); if (c2) await estable(p); }
     const d = JSON.parse(await p.evaluate(EXTRACT));
-    d.url = 'https://guarani.ejemplo.edu.ar/autogestion/' + name; d.links = []; d.menu = d.menu.map(m => [m[0], m[1].replace(/^file:.*\//, 'https://guarani.ejemplo.edu.ar/autogestion/').replace('.html', '')]);
+    d.url = 'https://guarani.ejemplo.edu.ar/autogestion/' + name; d.links = []; d.menu = d.menu.map(m => [m[0], m[1].replace(/^file:.*\/guarani\//, 'https://guarani.ejemplo.edu.ar/autogestion/').replace('.html', ''), m[2] || '']);
     d.docs.forEach(x => { if (x.h) x.h = x.h.replace(/^file:.*\/guarani\//, 'https://guarani.ejemplo.edu.ar/autogestion/'); });
     fs.writeFileSync(path.join(OUT, name + '.json'), JSON.stringify(d, null, 1));
     console.log(name.padEnd(22), 'clic:', (c1 || '-').padEnd(18), '| líneas antes/después:', antes.text.split('\n').length, '/', d.text.split('\n').length,

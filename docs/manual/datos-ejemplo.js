@@ -35,9 +35,14 @@ exports.datos = {
     { titulo: 'Actuación provisoria (PDF)', url: B + 'actuacion_provisoria/pdf', pagina: B + 'actuacion_provisoria', seccion: 'Actuación provisoria', tipo: 'pdf', directo: true },
     { titulo: 'Comprobante: Algoritmos y Estructuras de Datos (95-1128)', url: '', pagina: B + 'mis_inscripciones', seccion: 'Mis inscripciones', tipo: 'doc', directo: false }]),
   diplomatura: '[]', mesas: '[]',
-  menu: JSON.stringify(['Inscripción a Materias|cursada', 'Inscripción a Exámenes|examen', 'Actuación provisoria|actuacion_provisoria', 'Agenda|agenda', 'Historia académica|historia_academica',
-    'Inasistencias|inasistencias', 'Mis inscripciones|mis_inscripciones', 'Plan de estudios|plan_estudio', 'Mis datos personales|datos_censales', 'Solicitar Constancias y Certificados|certificados']
-    .map(x => ({ titulo: x.split('|')[0], url: B + x.split('|')[1] }))),
+  // Menú como el de Guaraní 3: opciones sueltas y desplegables (sección) con todas sus opciones.
+  menu: JSON.stringify([['Inscripción a Materias','cursada',''], ['Inscripción a Exámenes','examen',''],
+    ['Actuación provisoria','actuacion_provisoria','Reportes'], ['Agenda','agenda','Reportes'], ['Historia académica','historia_academica','Reportes'],
+    ['Inasistencias','inasistencias','Reportes'], ['Mis inscripciones','mis_inscripciones','Reportes'], ['Cronograma de evaluaciones','cronograma_evaluaciones','Reportes'],
+    ['Oferta de comisiones','oferta_comisiones','Reportes'], ['Plan de estudios','plan_estudio','Reportes'], ['Seguimiento de Solicitud de Título','seguimiento_titulo','Reportes'],
+    ['Seguimiento de Tesis','seguimiento_tesis','Reportes'], ['Promedio y porcentaje de avance en la carrera','promedio_avance','Reportes'],
+    ['Encuestas pendientes','encuestas','Encuestas'], ['Solicitar Constancias y Certificados','certificados','Trámites'],
+    ['Mis datos personales','datos_censales','']].map(x => ({ titulo: x[0], url: B + x[1], seccion: x[2] }))),
   menu_publico: JSON.stringify([{ titulo: 'Fechas de Examen', url: B + 'fecha_examen' }, { titulo: 'Horarios de Cursadas', url: B + 'horarios_cursadas' },
     { titulo: 'Validador de Certificados', url: B + 'validador_certificados' }, { titulo: '¿Olvidaste tu contraseña?', url: B + 'acceso/recuperar' }, { titulo: 'Ayuda', url: B + 'ayuda_menu' }]),
 };

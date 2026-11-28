@@ -152,6 +152,9 @@
                 <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/setAll" style="@style/Interruptor"
                     android:text="Avisar también otros cambios" android:checked="true"/>
                 <TextView style="@style/InterruptorAyuda" android:text="Datos personales, inasistencias y cualquier otra página."/>
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/setNoche" style="@style/Interruptor"
+                    android:text="Silencio de noche (23 a 7 h)"/>
+                <TextView style="@style/InterruptorAyuda" android:text="Los avisos llegan igual, pero sin sonido ni vibración. A la mañana los ves todos."/>
 
                 <View style="@style/Separador" android:layout_marginBottom="2dp"/>
                 <com.google.android.material.button.MaterialButton android:id="@+id/btnTest" style="@style/FilaAccion"
@@ -165,7 +168,22 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- ===== 5. Avanzado ===== -->
+        <!-- ===== 5. Apariencia ===== -->
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView style="@style/TarjetaTitulo" android:text="Apariencia" android:drawableStart="@drawable/ic_tune"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="Tema" android:textSize="15sp" android:textColor="@color/fg"/>
+                <Spinner android:id="@+id/setTema" android:layout_width="match_parent" android:layout_height="52dp"
+                    android:layout_marginTop="8dp" android:layout_marginBottom="4dp"
+                    android:background="@drawable/campo_lista" android:paddingStart="6dp" android:paddingEnd="40dp"
+                    android:contentDescription="Tema de la app"/>
+                <TextView style="@style/InterruptorAyuda" android:layout_marginStart="0dp"
+                    android:text="Claro u oscuro en toda la app, también en el tablero y el menú."/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- ===== 6. Avanzado ===== -->
         <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
                 <TextView style="@style/TarjetaTitulo" android:text="Avanzado" android:drawableStart="@drawable/ic_list"/>

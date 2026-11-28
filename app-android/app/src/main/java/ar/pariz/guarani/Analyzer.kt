@@ -478,8 +478,8 @@ class Analyzer(private val c: Context, private val prof: Profile) {
         res.put("examenes_inscriptos", (0 until cal.length()).count { cal.getJSONObject(it).optString("tipo") == "examen" })
     }
 
-    private fun menuJson(l: List<Pair<String, String>>) = JSONArray().apply {
-        l.forEach { (t, u) -> put(JSONObject().put("titulo", t).put("url", u)) }
+    private fun menuJson(l: List<Scraper.Opcion>) = JSONArray().apply {
+        l.forEach { put(JSONObject().put("titulo", it.titulo).put("url", it.url).put("seccion", it.seccion)) }
     }
 
     /**

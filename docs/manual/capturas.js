@@ -108,5 +108,6 @@ ${toolbar ? `<div style="background:#1F5C4A;color:#fff;padding:8px 14px;font-siz
   await shot('09-dos-cuentas', 0, { file: 'dashboard.html', accs: dos, height: 470 });
   await shot('10-examenes', 0, { file: 'dashboard.html', height: 560, scrollTo: '#fechas' });
   await shot('11-documentos', 0, { file: 'dashboard.html', height: 520, scrollTo: '#docs' });
+  await shot('12-evolucion', 0, { file: 'dashboard.html', height: 760, scrollTo: '#rend' });
   await b.close();
 })();

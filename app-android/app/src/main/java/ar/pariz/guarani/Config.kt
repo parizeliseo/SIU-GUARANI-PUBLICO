@@ -18,6 +18,26 @@ object Config {
     fun fixed(c: Context): Boolean = p(c).getBoolean("fixed", false)
     const val KEEPALIVE_MIN = 8L
 
+    /** Silencio de noche: los avisos llegan igual, pero sin sonido ni vibración entre las 23 y las 7. */
+    fun silencioNoche(c: Context): Boolean = p(c).getBoolean("noche", false)
+    fun setSilencioNoche(c: Context, v: Boolean) { p(c).edit().putBoolean("noche", v).apply() }
+    const val NOCHE_DESDE = 23
+    const val NOCHE_HASTA = 7
+    fun esDeNoche(hora: Int) = hora >= NOCHE_DESDE || hora < NOCHE_HASTA
+    fun enSilencio(c: Context, hora: Int = java.time.LocalTime.now(Store.TZ).hour) = silencioNoche(c) && esDeNoche(hora)
+
+    /** Tema: 0 = el del teléfono, 1 = claro, 2 = oscuro. */
+    val TEMAS = listOf("Igual que el teléfono", "Claro", "Oscuro")
+    fun tema(c: Context): Int = p(c).getInt("tema", 0)
+    fun setTema(c: Context, t: Int) { p(c).edit().putInt("tema", t).apply(); aplicarTema(c) }
+    fun aplicarTema(c: Context) {
+        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(when (tema(c)) {
+            1 -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+            2 -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+            else -> androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+        })
+    }
+
     fun configured(c: Context): Boolean = Profiles.all(c).isNotEmpty()
 
     fun saveGeneral(c: Context, interval: Int, all: Boolean, wifi: Boolean, keepAlive: Boolean, fixed: Boolean) {

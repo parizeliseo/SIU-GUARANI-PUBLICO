@@ -59,8 +59,11 @@ class Scraper(private val ctx: Context) {
     }
 
     data class Result(val state: State, val pages: List<Page>, val discovered: List<String>, val message: String = "",
-                      val menu: List<Pair<String, String>> = emptyList(),
-                      val menuPublico: List<Pair<String, String>> = emptyList())
+                      val menu: List<Opcion> = emptyList(),
+                      val menuPublico: List<Opcion> = emptyList())
+
+    /** Opción del menú de Guaraní: título, dirección y sección a la que pertenece («Reportes», «Trámites»…; vacía si va suelta). */
+    data class Opcion(val titulo: String, val url: String, val seccion: String = "")
 
     private lateinit var wv: WebView
     @Volatile private var loading = false
@@ -79,6 +82,15 @@ class Scraper(private val ctx: Context) {
             "inscripcion_cursada", "inscripcion_examen", "agenda", "cronograma_evaluaciones", "inasistencias",
             "mensajes", "encuestas", "certificados", "datos_censales"
         )
+        /** Menú completo leído de una página: cada opción con su sección, sin repetidos. */
+        fun menuOf(d: JSONObject): List<Opcion> {
+            val menu = mutableListOf<Opcion>()
+            val mj = d.optJSONArray("menu") ?: JSONArray()
+            for (i in 0 until mj.length()) mj.optJSONArray(i)?.let { menu.add(Opcion(it.optString(0), clean(it.optString(1)), it.optString(2))) }
+            return menu.filter { it.url.startsWith("http") }.distinctBy { it.url }
+        }
+        fun clean(u: String) = u.substringBefore('#').trim()
+
         const val MAX_PAGES = 40
 
         /**
@@ -117,8 +129,14 @@ class Scraper(private val ctx: Context) {
   var main=document.querySelector('#kernel_contenido')||document.querySelector('#contenido')||document.querySelector('main')||document.querySelector('.contenido')||document.body;
   var links=[];
   document.querySelectorAll('a[href]').forEach(function(a){ links.push([a.href,(a.innerText||a.title||'').trim().slice(0,80)]); });
+  // Menú completo, también lo que está dentro de los desplegables (Reportes, Trámites, Encuestas…), que no se ve
+  // hasta abrirlos: por eso se usa textContent. Cada opción guarda el nombre de su sección, como en la página.
+  function limpio(e){ return ((e&&(e.innerText||e.textContent))||'').replace(/\s+/g,' ').trim(); }
   var menu=[]; document.querySelectorAll('li.js-menuitem-root a, .navbar .nav a, .dropdown-menu a').forEach(function(a){
-    var t=(a.innerText||'').trim(); if(t && a.href && a.href.slice(-1)!=='#') menu.push([t,a.href]); });
+    var t=limpio(a); if(!t||!a.href||a.href.slice(-1)==='#'||/^javascript:/i.test(a.href)) return;
+    var dd=a.closest('.dropdown-menu'), sec='';
+    if(dd&&dd.parentElement){ var tg=dd.parentElement.querySelector('.dropdown-toggle')||dd.parentElement.querySelector('a'); if(tg&&tg!==a) sec=limpio(tg); }
+    menu.push([t,a.href,sec]); });
   if(pw){ (document.querySelectorAll('#kernel_contenido a[href]')||[]).forEach(function(a){
     var t=(a.innerText||'').trim(); if(t.length>3 && a.href.slice(-1)!=='#') menu.push([t,a.href]); }); }
   var cap=!!document.querySelector('img[src*=captcha i],input[name*=captcha i],.g-recaptcha,iframe[src*=recaptcha]');
@@ -473,14 +491,8 @@ class Scraper(private val ctx: Context) {
         }
     }
 
-    private fun menuOf(d: JSONObject): List<Pair<String, String>> {
-        val menu = mutableListOf<Pair<String, String>>()
-        val mj = d.optJSONArray("menu") ?: JSONArray()
-        for (i in 0 until mj.length()) mj.optJSONArray(i)?.let { menu.add(it.optString(0) to clean(it.optString(1))) }
-        return menu.filter { it.second.startsWith("http") }.distinctBy { it.second }
-    }
-
-    private fun clean(u: String) = u.substringBefore('#').trim()
+    private fun menuOf(d: JSONObject) = Companion.menuOf(d)
+    private fun clean(u: String) = Companion.clean(u)
     private fun sameDoc(a: String, b: String) = a.trimEnd('/').equals(b.trimEnd('/'), ignoreCase = true)
     private fun isInternal(href: String, base: Uri): Boolean {
         val u = Uri.parse(href)

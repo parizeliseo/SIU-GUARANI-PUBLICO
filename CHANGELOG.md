@@ -5,6 +5,40 @@ se instala encima de la anterior y conserva cuentas, datos y ajustes.
 
 ---
 
+## Guaraní al día 1.7 — 27 de noviembre de 2026
+
+Se instala encima de la 1.6 y conserva cuentas, contraseñas y datos.
+
+**El menú completo, como en la página**
+- La pestaña Menú ahora muestra **todas** las opciones de Guaraní, también las que la página
+  esconde en los desplegables. Antes se perdían porque la app leía solo el texto visible.
+- Se agrupan igual que en Guaraní: *Principal*, *Reportes*, *Encuestas*, *Trámites*… en el mismo
+  orden y con la cantidad de cada grupo. En el IUGNA, *Reportes* trae sus 13 opciones (actuación
+  provisoria, agenda, historia académica, inasistencias, mis inscripciones, cronograma de
+  evaluaciones, oferta de comisiones, plan de estudios, seguimiento de solicitud de título, de
+  título en la Secretaría de Educación y de tesis, readmisión, y promedio y porcentaje de avance).
+
+**Más opciones**
+- **Widget** para la pantalla de inicio: promedio, avance, aprobadas, próximo examen, inscripción
+  abierta (en dorado) y botón para revisar ahora. Se actualiza solo después de cada revisión.
+- **Atajos** al mantener apretado el ícono: *Revisar ahora*, *Tablero* y *Guaraní*.
+- **Evolución de tus notas:** gráfico con cada nota aprobada y tu promedio acumulado; tocando un
+  punto se ve la materia.
+- **Simulador de promedio:** cómo queda tu promedio si aprobás N materias con cierta nota, y qué
+  promedio necesitás en las materias que te quedan para llegar a tu meta.
+- **Exportar** las notas a una planilla (CSV con «;» y acentos correctos) para Excel, Google Sheets
+  o LibreOffice.
+- **Silencio de noche** (23 a 7 h): los avisos llegan sin sonido ni vibración.
+- **Tema** claro, oscuro o igual que el teléfono, en toda la app.
+
+**Seguridad**
+- El botón del widget solo funciona si lo armó la app; los atajos solo cambian de pestaña o piden
+  una revisión. La planilla se comparte por un FileProvider limitado a la carpeta de exportes.
+
+- 10 pruebas nuevas (61 en total).
+
+---
+
 ## Guaraní al día 1.6 — 18 de noviembre de 2026
 
 Se instala encima de la 1.5 y conserva cuentas, contraseñas y datos. Revisión completa: más rápida,

@@ -154,7 +154,11 @@ class MainActivity : AppCompatActivity() {
     private fun handleIntent(i: Intent?) {
         // Las órdenes con datos (cambiar de cuenta, compartir, agendar, ir a una pestaña) solo valen si las
         // armó esta app: otra app del teléfono no puede abrirla con textos o acciones propias.
-        if (!Seguridad.esPropio(this, i)) return
+        // Sin datos de por medio: ir a una pestaña o pedir una revisión (atajos del ícono y del widget).
+        if (i?.getStringExtra("accion") == "revisar") {
+            i.removeExtra("accion"); Scheduler.checkNow(this); toast("Revisando Guaraní…"); nav.selectedItemId = R.id.nav_dash
+        }
+        if (!Seguridad.esPropio(this, i)) { irAPestaña(i?.getStringExtra("tab")); return }
         i?.getStringExtra("pid")?.let { if (Profiles.get(this, it) != null) switchTo(it) }
         // Botones de las notificaciones: «Compartir» y «Agendar».
         val hacer = i?.getStringExtra("hacer")
@@ -173,10 +177,15 @@ class MainActivity : AppCompatActivity() {
             val p = cur()
             if (p != null && Seguridad.esHttps(u) && sameSite(u, p)) { openInGuarani(u); return }
         }
-        when (i?.getStringExtra("tab")) {
+        irAPestaña(i?.getStringExtra("tab"))
+    }
+
+    private fun irAPestaña(tab: String?) {
+        when (tab) {
             "web" -> nav.selectedItemId = R.id.nav_web
             "dash" -> nav.selectedItemId = R.id.nav_dash
             "menu" -> nav.selectedItemId = R.id.nav_menu
+            "set" -> nav.selectedItemId = R.id.nav_set
         }
     }
 
@@ -194,6 +203,7 @@ class MainActivity : AppCompatActivity() {
     private fun switchTo(pid: String) {
         if (cur()?.id == pid) return
         Profiles.setActive(this, pid)
+        Widget.actualizar(this)
         editingId = pid
         gLoadedFor = null
         if (webPane.visibility == View.VISIBLE) ensureGuaraniLoaded()
@@ -252,6 +262,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun share(cat: String) { runOnUiThread { compartirCalificaciones(cat) } }
         /** Pasar un examen al calendario del teléfono. Recibe el evento como JSON. */
         @JavascriptInterface fun calendar(json: String) { runOnUiThread { agendar(json) } }
+        @JavascriptInterface fun exportar() { runOnUiThread { exportarPlanilla() } }
         /** Recordatorio propio: abre el calendario con el título listo para elegir fecha. */
         @JavascriptInterface fun reminder(materia: String) {
             runOnUiThread {
@@ -288,6 +299,14 @@ class MainActivity : AppCompatActivity() {
         val materias = Store.arr(this, p.id, "materias")
         if (materias.length() == 0) { toast("Todavía no hay calificaciones para compartir"); return }
         Compartir.enviarTexto(this, Compartir.texto(p.institucion, Profiles.carreraDe(this, p), Store.resumen(this, p.id), materias, cat))
+    }
+
+    private fun exportarPlanilla() {
+        val p = cur() ?: return
+        val materias = Store.arr(this, p.id, "materias")
+        if (materias.length() == 0) { toast("Todavía no hay materias para exportar"); return }
+        runCatching { Compartir.enviarPlanilla(this, "Notas " + p.nombre + " " + Store.today(), Compartir.csv(p.institucion, Profiles.carreraDe(this, p), materias)) }
+            .onFailure { toast("No se pudo exportar la planilla") }
     }
 
     private fun agendar(json: String) {
@@ -611,6 +630,21 @@ class MainActivity : AppCompatActivity() {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) { if (!llenandoAjustes) guardarGenerales(false) }
             override fun onNothingSelected(p: AdapterView<*>?) {}
         }
+        findViewById<MaterialSwitch>(R.id.setNoche).setOnCheckedChangeListener { _, v -> if (!llenandoAjustes) Config.setSilencioNoche(this, v) }
+        findViewById<Spinner>(R.id.setTema).apply {
+            adapter = listaSimple(Config.TEMAS)
+            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                    if (!llenandoAjustes && pos != Config.tema(this@MainActivity)) {
+                        Config.setTema(this@MainActivity, pos)
+                        // La app maneja sola los cambios de modo: se vuelve a dibujar y queda en Ajustes.
+                        intent = Seguridad.firmar(this@MainActivity, Intent(intent).putExtra("tab", "set"))
+                        recreate()
+                    }
+                }
+                override fun onNothingSelected(p: AdapterView<*>?) {}
+            }
+        }
         findViewById<Button>(R.id.btnCheck).setOnClickListener { Scheduler.checkNow(this); toast("Revisando todas las cuentas…") }
         findViewById<Button>(R.id.btnTest).setOnClickListener {
             Notifier.notify(this, Notifier.CH_NOTAS, "Prueba: nueva calificación en Guaraní",
@@ -726,6 +760,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialSwitch>(R.id.setWifi).isChecked = Config.wifiOnly(this)
         findViewById<MaterialSwitch>(R.id.setKeep).isChecked = Config.keepAlive(this)
         findViewById<MaterialSwitch>(R.id.setFixed).isChecked = Config.fixed(this)
+        findViewById<MaterialSwitch>(R.id.setNoche).isChecked = Config.silencioNoche(this)
+        findViewById<Spinner>(R.id.setTema).setSelection(Config.tema(this), false)
         ultimoGeneral = "${Config.interval(this)}|${Config.notifyAll(this)}|${Config.wifiOnly(this)}|${Config.keepAlive(this)}|${Config.fixed(this)}"
         accSpinner.post { llenandoAjustes = false }
         updateStatus()

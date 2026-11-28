@@ -6,52 +6,118 @@
  "captcha": false,
  "error": "",
  "text": "Bienvenido\n\nPeríodos de inscripción\n\nNo hay períodos de inscripción a exámenes vigentes",
- "full": "SIU Guaraní\nPropuesta:\nLicenciatura en Sistemas de Información\nInscripción a Materias\nInscripción a Exámenes\nReportes\nTrámites\nPerfil: Alumno\nCerrar sesión\nBienvenido\n\nPeríodos de inscripción\n\nNo hay períodos de inscripción a exámenes vigentes\n\nInscripción a exámenes\n(SI-204) Ética Profesional - 27/05/2027",
+ "full": "SIU Guaraní\nPropuesta:\nLicenciatura en Sistemas de Información\nInscripción a Materias\nInscripción a Exámenes\nReportes\nEncuestas\nTrámites\nMis datos personales\nCursos\nPerfil: Alumno\nJUAN PEREZ\nBienvenido\n\nPeríodos de inscripción\n\nNo hay períodos de inscripción a exámenes vigentes\n\nInscripción a exámenes\n(SI-204) Ética Profesional - 27/05/2027",
  "links": [],
  "menu": [
   [
    "Inscripción a Materias",
-   "https://guarani.ejemplo.edu.ar/autogestion/cursada"
+   "https://guarani.ejemplo.edu.ar/autogestion/cursada",
+   ""
   ],
   [
    "Inscripción a Exámenes",
-   "https://guarani.ejemplo.edu.ar/autogestion/examen"
+   "https://guarani.ejemplo.edu.ar/autogestion/examen",
+   ""
   ],
   [
    "Actuación provisoria",
-   "https://guarani.ejemplo.edu.ar/autogestion/actuacion_provisoria"
+   "https://guarani.ejemplo.edu.ar/autogestion/actuacion_provisoria",
+   "Reportes"
   ],
   [
    "Agenda",
-   "https://guarani.ejemplo.edu.ar/autogestion/agenda"
+   "https://guarani.ejemplo.edu.ar/autogestion/agenda",
+   "Reportes"
   ],
   [
    "Historia académica",
-   "https://guarani.ejemplo.edu.ar/autogestion/historia_academica"
+   "https://guarani.ejemplo.edu.ar/autogestion/historia_academica",
+   "Reportes"
   ],
   [
    "Inasistencias",
-   "https://guarani.ejemplo.edu.ar/autogestion/inasistencias"
+   "https://guarani.ejemplo.edu.ar/autogestion/inasistencias",
+   "Reportes"
   ],
   [
    "Mis inscripciones",
-   "https://guarani.ejemplo.edu.ar/autogestion/mis_inscripciones"
+   "https://guarani.ejemplo.edu.ar/autogestion/mis_inscripciones",
+   "Reportes"
+  ],
+  [
+   "Cronograma de evaluaciones",
+   "https://guarani.ejemplo.edu.ar/autogestion/cronograma_evaluaciones",
+   "Reportes"
+  ],
+  [
+   "Oferta de comisiones",
+   "https://guarani.ejemplo.edu.ar/autogestion/oferta_comisiones",
+   "Reportes"
   ],
   [
    "Plan de estudios",
-   "https://guarani.ejemplo.edu.ar/autogestion/plan_estudio"
+   "https://guarani.ejemplo.edu.ar/autogestion/plan_estudio",
+   "Reportes"
   ],
   [
-   "Mis datos personales",
-   "https://guarani.ejemplo.edu.ar/autogestion/datos_censales"
+   "Seguimiento de Solicitud de Título",
+   "https://guarani.ejemplo.edu.ar/autogestion/seguimiento_titulo",
+   "Reportes"
+  ],
+  [
+   "Seguimiento de Solicitud de Título en la Secretaría de Educación",
+   "https://guarani.ejemplo.edu.ar/autogestion/seguimiento_titulo_me",
+   "Reportes"
+  ],
+  [
+   "Seguimiento de Tesis",
+   "https://guarani.ejemplo.edu.ar/autogestion/seguimiento_tesis",
+   "Reportes"
+  ],
+  [
+   "Reporte de Solicitudes de Readmisión",
+   "https://guarani.ejemplo.edu.ar/autogestion/readmision",
+   "Reportes"
+  ],
+  [
+   "Promedio y porcentaje de avance en la carrera",
+   "https://guarani.ejemplo.edu.ar/autogestion/promedio_avance",
+   "Reportes"
+  ],
+  [
+   "Encuestas pendientes",
+   "https://guarani.ejemplo.edu.ar/autogestion/encuestas_pendientes",
+   "Encuestas"
   ],
   [
    "Solicitar Constancias y Certificados",
-   "https://guarani.ejemplo.edu.ar/autogestion/certificados"
+   "https://guarani.ejemplo.edu.ar/autogestion/certificados",
+   "Trámites"
+  ],
+  [
+   "Mis datos personales",
+   "https://guarani.ejemplo.edu.ar/autogestion/datos_censales",
+   ""
+  ],
+  [
+   "Cursos",
+   "https://guarani.ejemplo.edu.ar/autogestion/cursos",
+   ""
+  ],
+  [
+   "Docente",
+   "https://guarani.ejemplo.edu.ar/autogestion/cambiar_perfil/docente",
+   "Perfil: Alumno"
+  ],
+  [
+   "Cambiar contraseña",
+   "https://guarani.ejemplo.edu.ar/autogestion/usuario/cambiar_clave",
+   "JUAN PEREZ"
   ],
   [
    "Cerrar sesión",
-   "https://guarani.ejemplo.edu.ar/autogestion/logout"
+   "https://guarani.ejemplo.edu.ar/autogestion/acceso/logout",
+   "JUAN PEREZ"
   ]
  ],
  "tables": [],

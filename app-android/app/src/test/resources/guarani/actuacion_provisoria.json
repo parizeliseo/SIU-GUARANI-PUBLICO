@@ -11,47 +11,58 @@
  "menu": [
   [
    "Inscripción a Materias",
-   "https://guarani.ejemplo.edu.ar/autogestion/cursada"
+   "https://guarani.ejemplo.edu.ar/autogestion/cursada",
+   ""
   ],
   [
    "Inscripción a Exámenes",
-   "https://guarani.ejemplo.edu.ar/autogestion/examen"
+   "https://guarani.ejemplo.edu.ar/autogestion/examen",
+   ""
   ],
   [
    "Actuación provisoria",
-   "https://guarani.ejemplo.edu.ar/autogestion/actuacion_provisoria"
+   "https://guarani.ejemplo.edu.ar/autogestion/actuacion_provisoria",
+   "Reportes"
   ],
   [
    "Agenda",
-   "https://guarani.ejemplo.edu.ar/autogestion/agenda"
+   "https://guarani.ejemplo.edu.ar/autogestion/agenda",
+   "Reportes"
   ],
   [
    "Historia académica",
-   "https://guarani.ejemplo.edu.ar/autogestion/historia_academica"
+   "https://guarani.ejemplo.edu.ar/autogestion/historia_academica",
+   "Reportes"
   ],
   [
    "Inasistencias",
-   "https://guarani.ejemplo.edu.ar/autogestion/inasistencias"
+   "https://guarani.ejemplo.edu.ar/autogestion/inasistencias",
+   "Reportes"
   ],
   [
    "Mis inscripciones",
-   "https://guarani.ejemplo.edu.ar/autogestion/mis_inscripciones"
+   "https://guarani.ejemplo.edu.ar/autogestion/mis_inscripciones",
+   "Reportes"
   ],
   [
    "Plan de estudios",
-   "https://guarani.ejemplo.edu.ar/autogestion/plan_estudio"
+   "https://guarani.ejemplo.edu.ar/autogestion/plan_estudio",
+   "Reportes"
   ],
   [
    "Mis datos personales",
-   "https://guarani.ejemplo.edu.ar/autogestion/datos_censales"
+   "https://guarani.ejemplo.edu.ar/autogestion/datos_censales",
+   "Trámites"
   ],
   [
    "Solicitar Constancias y Certificados",
-   "https://guarani.ejemplo.edu.ar/autogestion/certificados"
+   "https://guarani.ejemplo.edu.ar/autogestion/certificados",
+   "Trámites"
   ],
   [
    "Cerrar sesión",
-   "https://guarani.ejemplo.edu.ar/autogestion/logout"
+   "https://guarani.ejemplo.edu.ar/autogestion/acceso/logout",
+   ""
   ]
  ],
  "tables": [

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget de la pantalla de inicio: solo vistas que admite RemoteViews. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_raiz"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/widget_fondo"
+    android:paddingStart="14dp" android:paddingEnd="8dp" android:paddingTop="8dp" android:paddingBottom="8dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:id="@+id/w_cuenta" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Guaraní al día" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold"
+                android:maxLines="1" android:ellipsize="end"/>
+            <TextView android:id="@+id/w_carrera" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="Tocá para abrir" android:textColor="#D8EAE2" android:textSize="11.5sp"
+                android:maxLines="1" android:ellipsize="end"/>
+        </LinearLayout>
+        <ImageButton android:id="@+id/w_revisar" android:layout_width="40dp" android:layout_height="40dp"
+            android:src="@drawable/ic_sync_widget" android:background="@drawable/widget_boton"
+            android:contentDescription="Revisar ahora" android:scaleType="center"/>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:id="@+id/w_promedio" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="—" android:textColor="#FFFFFF" android:textSize="21sp" android:fontFamily="serif"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Promedio" android:textColor="#D8EAE2" android:textSize="11sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:id="@+id/w_avance" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="—" android:textColor="#FFFFFF" android:textSize="21sp" android:fontFamily="serif"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Avance" android:textColor="#D8EAE2" android:textSize="11sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:id="@+id/w_aprobadas" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="—" android:textColor="#FFFFFF" android:textSize="21sp" android:fontFamily="serif"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Aprobadas" android:textColor="#D8EAE2" android:textSize="11sp"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView android:id="@+id/w_examen" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:text="Sin exámenes con fecha" android:textColor="#FFFFFF" android:textSize="12.5sp"
+        android:maxLines="1" android:ellipsize="end"/>
+</LinearLayout>
