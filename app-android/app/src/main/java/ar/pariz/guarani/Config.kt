@@ -18,6 +18,10 @@ object Config {
     fun fixed(c: Context): Boolean = p(c).getBoolean("fixed", false)
     const val KEEPALIVE_MIN = 8L
 
+    /** Buscar solo si hay una versión nueva de la app (en el repositorio de GitHub). */
+    fun buscarActualizaciones(c: Context): Boolean = p(c).getBoolean("upd", true)
+    fun setBuscarActualizaciones(c: Context, v: Boolean) { p(c).edit().putBoolean("upd", v).apply() }
+
     /** Silencio de noche: los avisos llegan igual, pero sin sonido ni vibración entre las 23 y las 7. */
     fun silencioNoche(c: Context): Boolean = p(c).getBoolean("noche", false)
     fun setSilencioNoche(c: Context, v: Boolean) { p(c).edit().putBoolean("noche", v).apply() }

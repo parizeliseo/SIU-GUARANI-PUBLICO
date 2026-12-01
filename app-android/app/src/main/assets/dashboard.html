@@ -125,6 +125,8 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
 .ev-m{flex:1;min-width:0}.ev-t{font-weight:600;line-height:1.25}.ev-d{font-size:.8rem;color:var(--muted);margin-top:2px}
 .when{font-size:.72rem;font-weight:700;color:var(--warn)}
 .abiertas{border-left:4px solid var(--gold)}
+.upd{border-left:4px solid var(--brand)}
+.upd-l{margin:4px 0 12px;padding-left:18px;font-size:.88rem;line-height:1.45}
 .tag{display:inline-block;font-size:.66rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;border-radius:6px;padding:2px 6px;margin-bottom:3px}
 .t-ex{background:var(--brand-l);color:var(--brand)}.t-cu{background:rgba(242,193,78,.22);color:#8A6410}
 @media (prefers-color-scheme: dark){ .t-ex{color:#9FDCC3} .t-cu{color:var(--gold)} }
@@ -249,6 +251,13 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
         en las <input id="m-n" type="number" inputmode="numeric" min="1" max="80" value="5"> materias que me quedan</div>
       <div class="sim-r" id="m-r"></div>
     </div>
+  </section>
+
+  <section class="card upd" id="actualizacion" hidden>
+    <div class="card-h"><h2><span class="ic" data-ico="bell"></span><span id="upd-t">Hay una versión nueva</span></h2></div>
+    <ul class="upd-l" id="upd-l"></ul>
+    <button class="btn pri" id="upd-btn">Actualizar ahora</button>
+    <p class="hint" id="upd-h"></p>
   </section>
 
   <section class="card abiertas" id="abiertas" hidden>
@@ -437,6 +446,16 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     fut.slice(0,12).forEach(function(e){ l.appendChild(evento(e)); });
   }
 
+  // Versión nueva de la app (sale del repositorio de GitHub; la app comprueba la suma SHA-256 antes de instalar).
+  function actualizacion(){
+    var u={}; try{ u=JSON.parse(A('actualizacion')||'{}'); }catch(e){}
+    $('actualizacion').hidden=!u.versionName; if(!u.versionName) return;
+    $('upd-t').textContent='Versión nueva: '+u.versionName;
+    var l=clear($('upd-l')); (u.novedades||[]).slice(0,5).forEach(function(n){ l.appendChild(el('li',null,n)); });
+    $('upd-h').textContent='Tenés la '+(u.instalada||'?')+'. Se instala encima: conservás tus cuentas y datos.';
+    $('upd-btn').onclick=function(){ A('actualizar'); };
+  }
+
   function abiertas(hab){
     var ab=hab.filter(function(h){ return h.estado==='abierta'; });
     $('abiertas').hidden=!ab.length; var l=clear($('abiertas-l'));
@@ -521,10 +540,10 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     if(!accs.length) return;
     var r=(data('resumen')[0])||{}; var mats=data('materias'); var cal=data('calendario'); var nov=data('novedades'); var docs=data('documentos'); var dip=data('diplomatura'); var hab=data('habilitaciones');
     encabezado(acc,accs,r);            // el encabezado se rehace siempre: muestra «hace X min»
-    var firma=JSON.stringify([acc.id,r,mats,cal,nov.slice(0,90),docs,dip,hab]);
+    var firma=JSON.stringify([acc.id,r,mats,cal,nov.slice(0,90),docs,dip,hab,A('actualizacion')]);
     if(!force&&firma===st.firma) return;  // nada cambió: no se redibuja (más fluido)
     st.firma=firma;
-    contar(cal,mats,nov,docs); indicadores(r,mats); rendimiento(r,mats); abiertas(hab); fechas(cal); finales(mats); novedades(nov); materias(mats); otra(dip); documentos(docs);
+    contar(cal,mats,nov,docs); indicadores(r,mats); rendimiento(r,mats); actualizacion(); abiertas(hab); fechas(cal); finales(mats); novedades(nov); materias(mats); otra(dip); documentos(docs);
     $('foot').textContent=(A('status')||'')+' · Guaraní al día no es una app oficial del SIU.';
   }
 

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Únicos archivos que la app comparte con otras apps: las planillas exportadas. -->
+<!-- Únicos archivos que la app comparte con otras apps: las planillas exportadas y el APK de una actualización. -->
 <paths>
     <cache-path name="exportes" path="exportes/" />
+    <cache-path name="actualizacion" path="actualizacion/" />
 </paths>

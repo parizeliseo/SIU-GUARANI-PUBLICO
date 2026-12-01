@@ -12,8 +12,8 @@ android {
         applicationId = "ar.pariz.guarani"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "1.8"
+        versionCode = 14
+        versionName = "1.9"
     }
 
     // La clave de firma NO está en el repositorio. Para firmar, poné guarani.keystore y

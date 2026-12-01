@@ -790,11 +790,25 @@ los datos se copian de un teléfono a otro.
 
 ## 19. Actualizar y desinstalar
 
-**Actualizar.** Descargá el `.apk` nuevo desde la carpeta *publicado* de GitHub e instalalo
-encima. No hace falta desinstalar: se conservan tus cuentas, tus datos y tus ajustes. La primera
-revisión después de actualizar vuelve a tomar la «foto» de tu Guaraní sin avisar nada, para no
-darte novedades falsas. Las
-novedades de cada versión están en el archivo `CHANGELOG.md` del repositorio.
+**Actualizar (desde la 1.9, la app lo hace sola).** Dos veces por día la app consulta si hay una
+versión nueva en su repositorio de GitHub. Cuando hay una:
+
+1. Llega el aviso **«Nueva versión de Guaraní al día: …»** y en el tablero aparece un recuadro con
+   las novedades.
+2. Tocá **Actualizar ahora** (en el recuadro, o en *Ajustes → Actualizaciones*).
+3. La primera vez, Android te lleva a *Instalar apps desconocidas*: activá **Permitir de esta
+   fuente** para Guaraní al día, volvé y tocá otra vez *Actualizar ahora*.
+4. La app baja la versión nueva (abajo se ve el avance), **comprueba que sea el archivo
+   original** con su suma SHA-256 y abre el instalador de Android. Tocá **Actualizar**.
+
+No hace falta desinstalar: se conservan tus cuentas, tus datos y tus ajustes. Android además solo
+acepta la actualización si está firmada con la misma clave que la versión que tenés. En *Ajustes →
+Actualizaciones* podés ver tu versión, buscar una nueva en el momento o apagar la búsqueda
+automática.
+
+**Desde una versión anterior a la 1.9**, o si preferís hacerlo a mano: descargá el `.apk` nuevo
+desde la carpeta *publicado* de GitHub e instalalo encima. Las novedades de cada versión están en
+el archivo `CHANGELOG.md` del repositorio.
 
 **Desinstalar.** Mantené apretado el ícono de la app y elegí *Desinstalar*. Se borra del teléfono
 todo lo que la app guardó, incluidas las contraseñas. En Guaraní no cambia nada.

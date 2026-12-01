@@ -1,0 +1,13 @@
+{
+ "versionCode": 14,
+ "versionName": "1.9",
+ "apk": "https://raw.githubusercontent.com/parizeliseo/SIU-GUARANI-PUBLICO/main/publicado/Guarani-al-dia-1.9.apk",
+ "sha256": "462d00a667dede658675b857b033ce7b6d0071acf3a52338e66e088864287c15",
+ "tamano": 7263757,
+ "fecha": "2026-12-01",
+ "novedades": [
+  "La app avisa cuando hay una versión nueva y se actualiza con un toque",
+  "Cada descarga se verifica con su suma SHA-256 antes de instalar",
+  "Ajustes: tarjeta Actualizaciones con tu versión y Buscar actualización ahora"
+ ]
+}

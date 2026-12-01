@@ -26,6 +26,7 @@ object Notifier {
     const val CH_MSG = "mensajes"
     const val CH_REC = "recordatorios"
     const val CH_VIG = "vigilancia"
+    const val CH_APP = "actualizaciones"
     private const val GROUP = "guarani"
 
     /** Botón de una notificación: qué dice y qué hace la app al tocarlo. */
@@ -57,6 +58,9 @@ object Notifier {
         })
         nm.createNotificationChannel(NotificationChannel(CH_MSG, "Mensajes y encuestas", NotificationManager.IMPORTANCE_DEFAULT).apply {
             description = "Mensajes de la institución y encuestas pendientes"
+        })
+        nm.createNotificationChannel(NotificationChannel(CH_APP, "Actualizaciones de la app", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = "Cuando hay una versión nueva de Guaraní al día"
         })
         nm.createNotificationChannel(NotificationChannel(CH_VIG, "Vigilancia permanente", NotificationManager.IMPORTANCE_MIN).apply {
             description = "Notificación fija que mantiene la app despierta (se puede ocultar)"

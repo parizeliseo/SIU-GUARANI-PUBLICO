@@ -139,6 +139,54 @@ class MainActivity : AppCompatActivity() {
         refreshPages()
         updateStatus()
         actualizarSiHaceFalta()
+        buscarVersionNueva(ahora = false)
+    }
+
+    // ---------------- Versión nueva de la app ----------------
+
+    /** Consulta GitHub (fuera de la pantalla); con [ahora] avisa el resultado aunque no haya novedad. */
+    private fun buscarVersionNueva(ahora: Boolean) {
+        if (!ahora && (!Config.buscarActualizaciones(this) || System.currentTimeMillis() - Actualizador.ultimaConsulta(this) < 12 * 60 * 60_000L)) return
+        Thread {
+            val r = runCatching { Actualizador.buscar(this, ahora) }
+            runOnUiThread {
+                refreshPages(); mostrarVersion()
+                if (ahora) toast(r.fold({ v -> if (v != null) "Hay una versión nueva: ${v.nombre}" else "Tenés la última versión (${Actualizador.nombreInstalado(this)})" },
+                    { "No se pudo consultar GitHub. Probá más tarde." }))
+            }
+        }.start()
+    }
+
+    private var descargando = false
+
+    /** Baja la versión nueva, comprueba su suma SHA-256 y abre el instalador de Android. */
+    private fun actualizarApp() {
+        val v = Actualizador.disponible(this) ?: run { toast("Tenés la última versión"); return }
+        if (descargando) return
+        if (!Actualizador.puedeInstalar(this)) {
+            toast("Activá «Permitir de esta fuente» para Guaraní al día y volvé a tocar Actualizar")
+            runCatching { Actualizador.pedirPermisoInstalar(this) }
+            return
+        }
+        descargando = true
+        fun progreso(t: String) = dashWeb.evaluateJavascript("window.dash && dash.progreso && dash.progreso(${JSONObject.quote(t)})", null)
+        progreso("Descargando la versión ${v.nombre}…")
+        Thread {
+            val r = runCatching { Actualizador.descargar(this, v) { pc -> runOnUiThread { progreso("Descargando la versión ${v.nombre}: $pc %") } } }
+            runOnUiThread {
+                descargando = false; progreso("")
+                r.onSuccess { f -> runCatching { Actualizador.instalar(this, f) }.onFailure { toast("No se pudo abrir el instalador") } }
+                    .onFailure { e -> toast(if (e is SecurityException) "La descarga no es el archivo original: se descartó" else "No se pudo descargar. Probá más tarde.") }
+            }
+        }.start()
+    }
+
+    private fun mostrarVersion() {
+        val v = Actualizador.disponible(this)
+        findViewById<TextView>(R.id.setVersion)?.text = "Versión instalada: ${Actualizador.nombreInstalado(this)}" +
+            (v?.let { " · disponible: ${it.nombre}" } ?: "")
+        findViewById<Button>(R.id.btnUpdNow)?.visibility = if (v != null) View.VISIBLE else View.GONE
+        findViewById<Button>(R.id.btnUpdNow)?.text = v?.let { "Actualizar a la ${it.nombre}" } ?: ""
     }
 
     /** Al abrir la app, si la última lectura de Guaraní tiene más de 10 minutos, se actualiza sola. */
@@ -295,6 +343,9 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun calendar(json: String) { runOnUiThread { agendar(json) } }
         @JavascriptInterface fun exportar() { runOnUiThread { exportarPlanilla() } }
         @JavascriptInterface fun cuentaPara(propuesta: String) { runOnUiThread { crearCuentaPara(propuesta) } }
+        @JavascriptInterface fun actualizacion(): String = Actualizador.disponible(this@MainActivity)?.json()
+            ?.put("instalada", Actualizador.nombreInstalado(this@MainActivity))?.toString() ?: "{}"
+        @JavascriptInterface fun actualizar() { runOnUiThread { actualizarApp() } }
         /** Recordatorio propio: abre el calendario con el título listo para elegir fecha. */
         @JavascriptInterface fun reminder(materia: String) {
             runOnUiThread {
@@ -694,6 +745,9 @@ class MainActivity : AppCompatActivity() {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) { if (!llenandoAjustes) guardarGenerales(false) }
             override fun onNothingSelected(p: AdapterView<*>?) {}
         }
+        findViewById<MaterialSwitch>(R.id.setAutoUpd).setOnCheckedChangeListener { _, v -> if (!llenandoAjustes) Config.setBuscarActualizaciones(this, v) }
+        findViewById<Button>(R.id.btnUpdCheck).setOnClickListener { toast("Buscando…"); buscarVersionNueva(ahora = true) }
+        findViewById<Button>(R.id.btnUpdNow).setOnClickListener { nav.selectedItemId = R.id.nav_dash; actualizarApp() }
         findViewById<MaterialSwitch>(R.id.setNoche).setOnCheckedChangeListener { _, v -> if (!llenandoAjustes) Config.setSilencioNoche(this, v) }
         findViewById<Spinner>(R.id.setTema).apply {
             adapter = listaSimple(Config.TEMAS)
@@ -835,6 +889,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialSwitch>(R.id.setKeep).isChecked = Config.keepAlive(this)
         findViewById<MaterialSwitch>(R.id.setFixed).isChecked = Config.fixed(this)
         findViewById<MaterialSwitch>(R.id.setNoche).isChecked = Config.silencioNoche(this)
+        findViewById<MaterialSwitch>(R.id.setAutoUpd).isChecked = Config.buscarActualizaciones(this)
+        mostrarVersion()
         findViewById<Spinner>(R.id.setTema).setSelection(Config.tema(this), false)
         ultimoGeneral = "${Config.interval(this)}|${Config.notifyAll(this)}|${Config.wifiOnly(this)}|${Config.keepAlive(this)}|${Config.fixed(this)}"
         accSpinner.post { llenandoAjustes = false }

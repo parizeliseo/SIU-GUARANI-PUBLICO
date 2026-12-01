@@ -169,6 +169,22 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- ===== Actualizaciones de la app ===== -->
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView style="@style/TarjetaTitulo" android:text="Actualizaciones" android:drawableStart="@drawable/ic_sync"/>
+                <TextView android:id="@+id/setVersion" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textSize="15sp" android:textColor="@color/fg" android:text="Versión instalada"/>
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/setAutoUpd" style="@style/Interruptor"
+                    android:text="Buscar versiones nuevas solo"/>
+                <TextView style="@style/InterruptorAyuda" android:text="La app consulta su repositorio de GitHub dos veces por día y te avisa si hay una versión nueva."/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnUpdNow" style="@style/FilaAccion"
+                    android:text="Actualizar" app:icon="@drawable/ic_check" android:visibility="gone"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnUpdCheck" style="@style/FilaAccion"
+                    android:text="Buscar actualización ahora" app:icon="@drawable/ic_sync"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- ===== 5. Apariencia ===== -->
         <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">

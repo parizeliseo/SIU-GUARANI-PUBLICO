@@ -27,6 +27,8 @@ y te avisa al celular cuando se carga una nota, se abre una inscripción o cambi
 - **Widget** para la pantalla de inicio y **atajos** en el ícono (revisar ahora, tablero, Guaraní).
 - **Exportar** tus notas a una planilla para Excel o Google Sheets.
 - **Silencio de noche** opcional y **tema** claro, oscuro o el del teléfono.
+- **Se actualiza sola** desde este repositorio: avisa cuando hay una versión nueva y la instala
+  con un toque, después de comprobar que el archivo es el original (SHA-256).
 
 > No es una aplicación oficial del SIU ni de ninguna institución. La hizo un estudiante, y el
 > código está abierto para que cualquiera lo revise.
@@ -35,8 +37,8 @@ y te avisa al celular cuando se carga una nota, se abre una inscripción o cambi
 
 | Archivo | Qué es |
 |---|---|
-| [`publicado/Guarani-al-dia-1.8.apk`](publicado/Guarani-al-dia-1.8.apk) | La aplicación, lista para instalar (Android 8.0 o más nuevo). |
-| [`publicado/Manual-Guarani-al-dia.pdf`](publicado/Manual-Guarani-al-dia.pdf) | **Manual de uso completo** (25 páginas, con capturas): instalación, cuentas, avisos, exámenes y calendario, PDF, sesión, ajustes y problemas frecuentes. También se puede [leer en línea](docs/manual/MANUAL.md). |
+| [`publicado/Guarani-al-dia-1.9.apk`](publicado/Guarani-al-dia-1.9.apk) | La aplicación, lista para instalar (Android 8.0 o más nuevo). |
+| [`publicado/Manual-Guarani-al-dia.pdf`](publicado/Manual-Guarani-al-dia.pdf) | **Manual de uso completo** (26 páginas, con capturas): instalación, cuentas, avisos, exámenes y calendario, PDF, sesión, ajustes y problemas frecuentes. También se puede [leer en línea](docs/manual/MANUAL.md). |
 
 Descargá el `.apk` en el celular, abrilo desde *Archivos* y permití la instalación desde esta
 fuente. No está en Google Play. Cada versión se firma con la misma clave, así que se instala encima
@@ -51,10 +53,10 @@ comprobar que el archivo no fue modificado:
 |---|---|
 | Paquete | `ar.pariz.guarani` |
 | Huella SHA-256 del certificado de firma | `16:1D:A6:D1:3E:D4:D2:22:A5:DB:7E:7E:C8:6C:C1:1B:E3:9B:2E:41:CA:24:14:46:FA:3E:B1:72:D2:C2:54:AD` |
-| SHA-256 de `Guarani-al-dia-1.8.apk` | `78d699395dd70069a18dcaf76347c5fa0f3e6201adbfe6b72c45877ac2053390` |
+| SHA-256 de `Guarani-al-dia-1.9.apk` | `462d00a667dede658675b857b033ce7b6d0071acf3a52338e66e088864287c15` |
 
-- **En una computadora:** `sha256sum Guarani-al-dia-1.8.apk` (Linux/macOS) o
-  `Get-FileHash Guarani-al-dia-1.8.apk` (Windows) tiene que dar el valor de la tabla. Con las
+- **En una computadora:** `sha256sum Guarani-al-dia-1.9.apk` (Linux/macOS) o
+  `Get-FileHash Guarani-al-dia-1.9.apk` (Windows) tiene que dar el valor de la tabla. Con las
   herramientas de Android, `apksigner verify --print-certs` muestra la huella del certificado.
 - **En el teléfono:** si ya tenés instalada una versión anterior, Android **solo acepta la
   actualización si la firma coincide**. Un APK alterado no se instala encima.
@@ -75,10 +77,15 @@ Lo que la app hace para cuidar tu cuenta, y que cualquiera puede revisar en el c
 - Los visores internos **no pueden leer archivos del teléfono**, tienen *Navegación segura* de Google
   activada y no cargan contenido mixto. Desde Guaraní solo se abren afuera enlaces de correo,
   teléfono, SMS y mapas.
+- **Actualizaciones verificadas:** la app solo baja versiones nuevas de este repositorio, por
+  https, y antes de instalar comprueba que la suma SHA-256 coincida con la de `publicado/version.json`.
+  Android además rechaza una actualización firmada con otra clave.
 - **Permisos mínimos:** internet, notificaciones, arrancar al encender el teléfono, trabajar en
-  segundo plano. No pide ubicación, contactos, calendario, cámara, micrófono ni archivos.
+  segundo plano, y abrir el instalador solo para sus propias actualizaciones. No pide ubicación,
+  contactos, calendario, cámara, micrófono ni archivos.
 - **Sin publicidad, sin estadísticas, sin servidores propios.** La app habla solo con el Guaraní de
-  cada cuenta.
+  cada cuenta y, para saber si hay una versión nueva, con este repositorio de GitHub (no manda
+  ningún dato tuyo).
 - Firma v2 + v3 (esquemas modernos de Android), versión de destino Android 16 (API 36), sin modo de
   depuración.
 
@@ -280,7 +287,7 @@ la tuya el tablero no muestra algo, los avisos de cambios siguen funcionando.
 | `…/Store.kt`, `Config.kt` | Datos de cada cuenta, fotos de cada página y ajustes generales. |
 | `app-android/app/src/main/assets/dashboard.html`, `menu.html` | El tablero y la pestaña Menú. |
 | `docs/manual/` | El manual: texto (`MANUAL.md`), capturas (`capturas.js`) y generador del PDF (`generar.py`). |
-| `app-android/app/src/test/` | 67 pruebas: lectura de cada reporte (`LectorTest`), recorrido completo con avisos, sonido, recordatorios y datos de versiones anteriores (`FlujoTest`), pantallas, calendario y compartir (`PantallaTest`), avisos por tema (`AnalyzerTest`), inscripciones por materia (`HabilitacionesTest`), seguridad (`SeguridadTest`), cifrado de la contraseña (`BovedaTest`), almacenamiento (`StoreTest`) reglas de lectura (`ReglasTest`), menú completo (`MenuTest`), widget, planilla, silencio, tema y atajos (`NovedadesTest`), y propuestas y destino de los avisos (`PropuestaTest`). |
+| `app-android/app/src/test/` | 71 pruebas: lectura de cada reporte (`LectorTest`), recorrido completo con avisos, sonido, recordatorios y datos de versiones anteriores (`FlujoTest`), pantallas, calendario y compartir (`PantallaTest`), avisos por tema (`AnalyzerTest`), inscripciones por materia (`HabilitacionesTest`), seguridad (`SeguridadTest`), cifrado de la contraseña (`BovedaTest`), almacenamiento (`StoreTest`) reglas de lectura (`ReglasTest`), menú completo (`MenuTest`), widget, planilla, silencio, tema y atajos (`NovedadesTest`), propuestas y destino de los avisos (`PropuestaTest`), y actualizaciones (`ActualizadorTest`). |
 | `app-android/app/src/test/guarani/` | Páginas de prueba armadas según la documentación del SIU, y `probar.js`, que les corre el mismo JavaScript que la app usa dentro de Guaraní. |
 
 Paquete `ar.pariz.guarani`, minSdk 26, targetSdk 36 (Android 16), compileSdk 37, Android Gradle Plugin 9.5 con Kotlin incorporado, Gradle 9.9.
@@ -303,6 +310,16 @@ keyPassword=…
 
 **La clave de firma no se sube nunca al repositorio** (está en el `.gitignore`). Si se pierde, las
 versiones nuevas ya no se pueden instalar encima de las viejas.
+
+**Publicar una versión nueva** (así la reciben todos dentro de la app): subí `versionCode` y
+`versionName` en `app/build.gradle.kts`, compilá el APK firmado, copialo a `publicado/` y generá
+`publicado/version.json` con sus novedades:
+
+```bash
+python3 publicado/publicar_version.py publicado/Guarani-al-dia-X.Y.apk "Novedad 1" "Novedad 2"
+```
+
+Al subirlo a `main`, las apps instaladas lo ven en la próxima consulta (dos veces por día).
 
 ## Licencia
 

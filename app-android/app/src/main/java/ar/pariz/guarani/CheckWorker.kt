@@ -57,6 +57,8 @@ class CheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
             }
         }
         Scheduler.keepAlive(c)   // la revisión ya renovó la sesión: la cadena arranca de nuevo
+        // ¿Hay una versión nueva de la app? (como mucho cada 12 horas; si falla, se reintenta otro día)
+        runCatching { Actualizador.buscar(c) }
         return Result.success()
     }
 }

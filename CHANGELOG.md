@@ -5,6 +5,25 @@ se instala encima de la anterior y conserva cuentas, datos y ajustes.
 
 ---
 
+## Guaraní al día 1.9 — 1 de diciembre de 2026
+
+Se instala encima de la 1.8. Es la última que hay que bajar a mano: desde esta versión la app se
+actualiza sola.
+
+- **Busca versiones nuevas sola**: dos veces por día consulta `publicado/version.json` en este
+  repositorio. Si hay una versión nueva, avisa una vez («Nueva versión de Guaraní al día: …») y
+  muestra en el tablero un recuadro con las novedades y el botón **Actualizar ahora**.
+- **Actualizar ahora** baja el APK desde el repositorio, comprueba que su suma SHA-256 coincida con
+  la publicada (si no coincide, lo descarta) y abre el instalador de Android. Android además solo lo
+  instala si está firmado con la misma clave que la versión que tenés.
+- La primera vez Android pide permitir *Instalar apps desconocidas* para Guaraní al día.
+- En Ajustes, tarjeta **Actualizaciones**: versión instalada, interruptor para buscar solas y botón
+  *Buscar actualización ahora*.
+- Solo se bajan archivos de este repositorio y por https.
+- 4 pruebas nuevas (71 en total).
+
+---
+
 ## Guaraní al día 1.8 — 1 de diciembre de 2026
 
 Se instala encima de la 1.7 y conserva cuentas y contraseñas. Corrige tres problemas.
