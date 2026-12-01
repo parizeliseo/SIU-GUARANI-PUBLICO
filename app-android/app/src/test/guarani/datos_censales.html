@@ -1,0 +1,38 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>SIU Guaraní - Mis datos personales</title><style>body{font-family:sans-serif;margin:0} .barra,.navbar{padding:8px;background:#eee} .nav,.dropdown-menu{list-style:none;margin:0;padding:0;display:flex;gap:10px;flex-wrap:wrap}
+ .dropdown-menu{display:none} #kernel_contenido{padding:12px;float:left;width:68%} .lateral{float:right;width:26%;background:#eef;padding:8px}
+ table{border-collapse:collapse;width:100%} td,th{border:1px solid #ccc;padding:4px;text-align:left;font-size:13px} .oculto{display:none}</style></head><body>
+<div class="barra"><span class="logo">SIU Guaraní</span>
+ <div class="prop"><span>Propuesta:</span>
+   <div class="btn-group"><a class="btn dropdown-toggle" href="#">Licenciatura en Sistemas de Información</a>
+     <ul class="dropdown-menu"><li><a href="#">Licenciatura en Sistemas de Información</a></li><li><a href="#">Tecnicatura en Programación</a></li></ul></div></div></div>
+<div class="navbar"><ul class="nav">
+ <li class="js-menuitem-root"><a href="cursada.html">Inscripción a Materias</a></li>
+ <li class="js-menuitem-root"><a href="examen.html">Inscripción a Exámenes</a></li>
+ <li class="js-menuitem-root dropdown"><a class="dropdown-toggle" href="#">Reportes <b class="caret"></b></a><ul class="dropdown-menu">
+   <li><a href="actuacion_provisoria.html">Actuación provisoria</a></li><li><a href="agenda.html">Agenda</a></li>
+   <li><a href="historia_academica.html">Historia académica</a></li><li><a href="inasistencias.html">Inasistencias</a></li>
+   <li><a href="mis_inscripciones.html">Mis inscripciones</a></li><li><a href="cronograma_evaluaciones.html">Cronograma de evaluaciones</a></li>
+   <li><a href="oferta_comisiones.html">Oferta de comisiones</a></li><li><a href="plan_estudio.html">Plan de estudios</a></li>
+   <li><a href="seguimiento_titulo.html">Seguimiento de Solicitud de Título</a></li>
+   <li><a href="seguimiento_titulo_me.html">Seguimiento de Solicitud de Título en la Secretaría de Educación</a></li>
+   <li><a href="seguimiento_tesis.html">Seguimiento de Tesis</a></li><li><a href="readmision.html">Reporte de Solicitudes de Readmisión</a></li>
+   <li><a href="promedio_avance.html">Promedio y porcentaje de avance en la carrera</a></li></ul></li>
+ <li class="js-menuitem-root dropdown"><a class="dropdown-toggle" href="#">Encuestas <b class="caret"></b></a><ul class="dropdown-menu">
+   <li><a href="encuestas_pendientes.html">Encuestas pendientes</a></li></ul></li>
+ <li class="js-menuitem-root dropdown"><a class="dropdown-toggle" href="#">Trámites <b class="caret"></b></a><ul class="dropdown-menu">
+   <li><a href="certificados.html">Solicitar Constancias y Certificados</a></li></ul></li>
+ <li class="js-menuitem-root"><a href="datos_censales.html">Mis datos personales</a></li>
+ <li class="js-menuitem-root"><a href="cursos.html">Cursos</a></li>
+ <li class="dropdown"><a class="dropdown-toggle" href="#">Perfil: Alumno</a><ul class="dropdown-menu"><li><a href="cambiar_perfil/docente">Docente</a></li></ul></li>
+ <li class="dropdown"><a class="dropdown-toggle" href="#">JUAN PEREZ</a><ul class="dropdown-menu"><li><a href="usuario/cambiar_clave">Cambiar contraseña</a></li><li><a href="acceso/logout">Cerrar sesión</a></li></ul></li></ul></div>
+<div id="kernel_contenido">
+<h2>Mis datos personales</h2><button class="btn">Confirmar</button>
+<div class="row"><div class="span3"><ul class="nav nav-list" id="secciones"><li class="active"><a href="#" data-sec="0">Datos personales</a></li><li><a href="#" data-sec="1">Domicilio</a></li><li><a href="#" data-sec="2">Datos de contacto</a></li><li><a href="#" data-sec="3">Estudios</a></li><li><a href="#" data-sec="4">Financiamiento</a></li><li><a href="#" data-sec="5">Datos laborales</a></li><li><a href="#" data-sec="6">Tecnología</a></li><li><a href="#" data-sec="7">Deportes</a></li><li><a href="#" data-sec="8">Idiomas</a></li><li><a href="#" data-sec="9">Datos de salud</a></li><li><a href="#" data-sec="10">Preferencias de Institución y Propuesta</a></li><li><a href="#" data-sec="11">Actuación docente</a></li><li><a href="#" data-sec="12">Actuación profesional</a></li><li><a href="#" data-sec="13">Allegados</a></li><li><a href="#" data-sec="14">Discapacidad</a></li></ul>
+<div class="well"><b>Última confirmación: 01/01/2026</b><p>Los campos marcados con (*) son obligatorios.</p></div></div>
+<div class="span9" id="form"><h3>Datos personales</h3>
+<label>Apellido <input value="PEREZ" disabled></label><label>Nombres <input value="JUAN" disabled></label>
+<label>Número de documento <input value="00000000" disabled></label></div></div>
+</div>
+<script>document.querySelectorAll('#secciones a').forEach(function(a){ a.addEventListener('click',function(e){ e.preventDefault();
+  document.querySelector('#form h3').textContent=a.textContent; }); });</script>
+</body></html>

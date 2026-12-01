@@ -162,6 +162,12 @@ Es el resumen de tu carrera, de arriba hacia abajo:
   promedio, aprobadas, finales pendientes y materias en curso. Debajo de cada número dice de
   dónde sale: por ejemplo, si el promedio lo informa Guaraní o lo calcula la app con tus notas
   aprobadas.
+- **Historia académica:** todos tus movimientos (cursadas, exámenes y reconocimientos), del más
+  nuevo al más viejo, con **los mismos filtros que Guaraní**: arriba, las *Consultas habituales*
+  (*Materias en curso*, *Materias aprobadas*, *Cursadas aprobadas*, *Historia completa*), y en
+  **Filtre por**, los casilleros de *Cursadas* (Promocionada, Aprobada, Desaprobada, Ausente/Libre,
+  En curso), *Exámenes* (Aprobado, Desaprobado, Ausente) y *Reconocimientos* (Equivalencias
+  aprobadas y desaprobadas, Aprobaciones por resolución, Créditos), con *Todos* / *Ninguno*.
 - **Evolución de tus notas:** un gráfico con la nota de cada materia aprobada, en orden de
   fecha, y la línea dorada de tu **promedio acumulado**. Tocá un punto para ver la materia, la
   nota, la fecha y cómo quedaba tu promedio en ese momento.
@@ -215,6 +221,14 @@ Están **todas**, también las que en la página quedan dentro de los desplegabl
   *Seguimiento de Tesis*, *Reporte de Solicitudes de Readmisión* y *Promedio y porcentaje de
   avance en la carrera*.
 - **Encuestas**, **Trámites** y cualquier otro desplegable que tenga tu Guaraní.
+
+**Las secciones de adentro de cada página.** Debajo de las opciones que tienen secciones propias
+aparece, por ejemplo, **▸ 15 secciones de Mis datos personales** (Datos personales, Domicilio,
+Datos de contacto, Estudios, Financiamiento, Datos laborales, Tecnología, Deportes, Idiomas, Datos de
+salud, Preferencias de Institución y Propuesta, Actuación docente, Actuación profesional,
+Allegados, Discapacidad) o **▸ 4 secciones de Historia académica** (las consultas habituales).
+Tocá una y la app abre esa página en la pestaña Guaraní y entra directo en esa sección. El buscador
+también las encuentra: escribí *domicilio* y aparece.
 
 Si después de actualizar a esta versión todavía ves el menú viejo, tocá **Actualizar** en el
 tablero: se arma de nuevo con la próxima revisión.
@@ -447,8 +461,10 @@ inscripciones de una no se mezclen con los de la otra:
   leyendo la suya.
 - En *Mis inscripciones*, que lista las filas de todas tus propuestas juntas, la app se queda
   solo con las de la cuenta.
-- El tablero te muestra las propuestas que todavía no tienen cuenta, con un botón **+ Cuenta
-  para …** que crea la cuenta de esa carrera con el mismo usuario y la revisa en el momento.
+- En el encabezado del tablero están **todas tus propuestas**, como en el selector de Guaraní
+  (por ejemplo, la Licenciatura, dos Diplomaturas y el Curso de nivelación). La que estás viendo
+  tiene ✔; tocá otra para pasar a su cuenta. Las que tienen **+** todavía no tienen cuenta: al
+  tocarlas, la app la crea con tu mismo usuario y la revisa en el momento.
 - La pestaña Guaraní también elige sola la propuesta de la cuenta que estás viendo.
 
 ## 12. La sesión, siempre abierta

@@ -178,13 +178,16 @@ object Lector {
     private val TIPOS = Regex("promoci|examen|regular|cursad|equivalen|resoluci|reconoc|en curso|aprobaci|credito|final|coloquio|libre")
     private val COLA = Regex("\\s*[-–]\\s*(cerrar|ver|detalle|detalles|mostrar|ocultar)\\s*$", RegexOption.IGNORE_CASE)
 
+    fun tipoDeTexto(t: String) = tipoDe(t)
     private fun tipoDe(t: String): String {
         val n = norm(t)
         return when {
             n.contains("promoc") -> "promocion"
             Regex("regular|cursad").containsMatchIn(n) -> "cursada"
             Regex("examen|final|coloquio|libre").containsMatchIn(n) -> "examen"
-            Regex("equivalen|resoluc|reconoc|credito").containsMatchIn(n) -> "equivalencia"
+            n.contains("resoluc") -> "resolucion"
+            n.contains("credito") -> "credito"
+            Regex("equivalen|reconoc").containsMatchIn(n) -> "equivalencia"
             else -> ""
         }
     }
@@ -238,6 +241,38 @@ object Lector {
         return out
     }
 
+    // ------------------------------------------------------------------ historia académica, movimiento por movimiento
+
+    /**
+     * Filtro de la historia académica, con los mismos nombres que Guaraní: Cursadas (Promocionada, Aprobada,
+     * Desaprobada, Ausente/Libre, En curso), Exámenes (Aprobado, Desaprobado, Ausente) y Reconocimientos
+     * (Equivalencias aprobadas/desaprobadas, Aprobaciones por resolución, Créditos).
+     */
+    fun filtroHistoria(r: Reg): String? = when (r.tipo) {
+        "promocion" -> when (r.cat) { "promocionada", "aprobada" -> "cur_prom"; "desaprobada" -> "cur_des"; "ausente", "libre" -> "cur_aus"; else -> null }
+        "cursada" -> when (r.cat) { "regular", "aprobada" -> "cur_apr"; "desaprobada" -> "cur_des"; "ausente", "libre" -> "cur_aus"; "en_curso" -> "cur_enc"; else -> null }
+        "examen" -> when (r.cat) { "aprobada", "promocionada" -> "exa_apr"; "desaprobada" -> "exa_des"; "ausente", "libre" -> "exa_aus"; else -> null }
+        "equivalencia" -> if (r.cat == "desaprobada") "rec_eqd" else "rec_eqa"
+        "resolucion" -> "rec_res"
+        "credito" -> "rec_cre"
+        else -> if (r.cat == "en_curso") "cur_enc" else null
+    }
+
+    private val ETIQUETA_FILTRO = mapOf(
+        "cur_prom" to "Cursada · Promocionada", "cur_apr" to "Cursada · Aprobada", "cur_des" to "Cursada · Desaprobada",
+        "cur_aus" to "Cursada · Ausente / Libre", "cur_enc" to "Cursada · En curso",
+        "exa_apr" to "Examen · Aprobado", "exa_des" to "Examen · Desaprobado", "exa_aus" to "Examen · Ausente",
+        "rec_eqa" to "Equivalencia aprobada", "rec_eqd" to "Equivalencia desaprobada",
+        "rec_res" to "Aprobación por resolución", "rec_cre" to "Créditos")
+    fun etiquetaFiltro(f: String) = ETIQUETA_FILTRO[f] ?: f
+
+    /** Movimientos de la historia (sin repetir), del más nuevo al más viejo. Las notas provisorias no van: Guaraní tampoco las pone. */
+    fun historia(regs: List<Reg>): List<Pair<Reg, String>> =
+        regs.filter { it.fuente == "historia" || it.fuente == "tabla" }
+            .mapNotNull { r -> filtroHistoria(r)?.let { r to it } }
+            .distinctBy { (r, f) -> "${norm(r.codigo.ifBlank { r.nombre })}|$f|${r.nota}|${r.fecha}" }
+            .sortedWith(compareByDescending<Pair<Reg, String>> { it.first.fecha ?: "" }.thenBy { norm(it.first.nombre) })
+
     // ------------------------------------------------------------------ consolidación
 
     private fun rango(c: String) = when (c) {
@@ -263,7 +298,9 @@ object Lector {
                 "aprobada" -> "examen aprobado$n"; "desaprobada" -> "examen desaprobado$n"; "ausente" -> "ausente en el examen"
                 else -> etiqueta(r.cat).lowercase() + n
             }
-            "equivalencia" -> "aprobada por equivalencia$n"
+            "equivalencia" -> if (r.cat == "desaprobada") "equivalencia desaprobada" else "aprobada por equivalencia$n"
+            "resolucion" -> "aprobada por resolución$n"
+            "credito" -> "créditos reconocidos$n"
             else -> etiqueta(r.cat).lowercase() + n
         }
     }
@@ -419,7 +456,7 @@ object Lector {
 
     private val PROP = Regex("Propuesta:[ \\t]*\\n?[ \\t]*([^\\n\\t]{3,160})", RegexOption.IGNORE_CASE)
     private val PLAN = Regex("Plan:[ \\t]*\\n?[ \\t]*([^\\n\\t]{2,160})", RegexOption.IGNORE_CASE)
-    fun limpio(s: String): String = s.substringBefore("Plan:").substringBefore("Versión:").substringBefore("Version:")
+    fun limpio(s: String): String = s.replace(Regex("^[^\\p{L}\\p{N}(]+"), "").substringBefore("Plan:").substringBefore("Versión:").substringBefore("Version:")
         .substringBefore("Perfil:").replace(Regex("^\\([^()]{1,20}\\)\\s*"), "").replace(Regex("[▾▼▸»]+$"), "").trim()
 
     /** Carrera (propuesta) elegida en Guaraní: del plan de estudio o del selector de arriba. */

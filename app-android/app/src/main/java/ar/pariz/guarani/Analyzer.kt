@@ -249,6 +249,12 @@ class Analyzer(private val c: Context, private val prof: Profile) {
         val gradeMsgs = mutableListOf<String>()
         if (regs.isNotEmpty()) {
             guardarMaterias(Lector.consolidar(regs), regs.any { it.fuente == "plan" })
+            // La historia académica, movimiento por movimiento (para filtrarla como en Guaraní).
+            val hist = Lector.historia(regs)
+            if (hist.isNotEmpty() || regs.any { it.fuente == "historia" }) Store.put(c, pid, "historia", JSONArray().apply {
+                hist.forEach { (r, f) -> put(JSONObject().put("materia", r.nombre).put("codigo", r.codigo).put("f", f)
+                    .put("etiqueta", Lector.etiquetaFiltro(f)).put("nota", r.nota ?: JSONObject.NULL).put("fecha", r.fecha ?: "")) }
+            })
             gradeMsgs += nuevasCalificaciones(regs)
         } else {
             // Respaldo para instituciones cuyo Guaraní muestra las notas con otro formato.
@@ -275,6 +281,17 @@ class Analyzer(private val c: Context, private val prof: Profile) {
         if (r.propuesta.isNotBlank()) res.put("propuesta", r.propuesta)
         if (r.propuestas.isNotEmpty()) res.put("propuestas", JSONArray(r.propuestas))
         guardarDocumentos(r.pages)
+        // Sub-secciones de cada página, para el Menú (se reemplazan las de las páginas leídas ahora).
+        val conSubs = r.pages.filter { it.subs.isNotEmpty() }
+        if (conSubs.isNotEmpty()) {
+            val leidas = conSubs.map { it.url.trimEnd('/') }.toSet()
+            val previas = Store.arr(c, pid, "submenu").let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) } }
+                .filter { it.optString("url").trimEnd('/') !in leidas }
+            Store.put(c, pid, "submenu", JSONArray().apply {
+                previas.forEach { put(it) }
+                conSubs.forEach { p -> put(JSONObject().put("url", p.url).put("pagina", pageName(p)).put("items", JSONArray(p.subs))) }
+            })
+        }
         resumir(res, r.pages)
         Store.putResumen(c, pid, res)
 

@@ -333,8 +333,16 @@ class MainActivity : AppCompatActivity() {
             // Propuestas del usuario que no sigue ninguna cuenta (ni esta ni sus hermanas): se ofrecen con un botón.
             val seguidas = (listOf(p) + Profiles.hermanas(this@MainActivity, p)).map { Profiles.propuestaDe(this@MainActivity, it) }.filter { it.isNotBlank() }
             val sinCuenta = if (seguidas.isEmpty()) emptyList() else props.filter { pr -> seguidas.none { Lector.norm(it) == Lector.norm(pr) || Lector.mismaPropuesta(it, pr) } }
+            // Todas las propuestas del usuario, cada una con su cuenta si ya tiene (para pasar de una a otra con un toque).
+            val hermanas = listOf(p) + Profiles.hermanas(this@MainActivity, p)
+            val lista = JSONArray()
+            props.forEach { pr ->
+                val cuenta = hermanas.firstOrNull { h -> Profiles.propuestaDe(this@MainActivity, h).let { it.isNotBlank() && (Lector.norm(it) == Lector.norm(pr) || Lector.mismaPropuesta(it, pr) || Lector.esLaElegida(it, pr)) } }
+                lista.put(JSONObject().put("nombre", pr).put("id", cuenta?.id ?: "").put("actual", cuenta?.id == p.id))
+            }
             return p.json().put("carrera", Profiles.carreraDe(this@MainActivity, p)).put("carrera_manual", p.carrera.isNotBlank())
                 .put("plan", r.optString("plan")).put("propuestas", JSONArray(props)).put("sin_cuenta", JSONArray(sinCuenta))
+                .put("propuestas_cuentas", lista)
                 .put("usuario", Profiles.user(this@MainActivity, p.id)).toString()
         }
         /** Compartir calificaciones como texto. cat: "" (todas) o una categoría. */
@@ -346,6 +354,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun actualizacion(): String = Actualizador.disponible(this@MainActivity)?.json()
             ?.put("instalada", Actualizador.nombreInstalado(this@MainActivity))?.toString() ?: "{}"
         @JavascriptInterface fun actualizar() { runOnUiThread { actualizarApp() } }
+        @JavascriptInterface fun openSection(url: String, seccion: String) { runOnUiThread { abrirSeccion(url, seccion) } }
         /** Recordatorio propio: abre el calendario con el título listo para elegir fecha. */
         @JavascriptInterface fun reminder(materia: String) {
             runOnUiThread {
@@ -505,6 +514,26 @@ class MainActivity : AppCompatActivity() {
         gWeb.loadUrl(url)
     }
 
+    /** Sección a tocar cuando termine de cargar la página (sub-secciones del Menú). */
+    private var seccionPendiente: String? = null
+
+    /** Abre una página de Guaraní y entra en una de sus secciones («Domicilio», «Historia completa»…). */
+    private fun abrirSeccion(url: String, seccion: String) {
+        val p = cur() ?: return
+        if (!Seguridad.esHttps(url) || !sameSite(url, p)) return
+        seccionPendiente = seccion.take(80)
+        openInGuarani(url)
+    }
+
+    private fun tocarSeccionPendiente(view: WebView, intento: Int = 0) {
+        val s = seccionPendiente ?: return
+        view.evaluateJavascript(Scraper.TOCAR_SECCION.replace("OBJETIVO", JSONObject.quote(s))) { r ->
+            // Guaraní dibuja la página en etapas: se reintenta un par de veces si todavía no está.
+            if (r?.contains("ok") == true || intento >= 4) seccionPendiente = null
+            else view.postDelayed({ tocarSeccionPendiente(view, intento + 1) }, 700)
+        }
+    }
+
     /** Mismo sitio que la cuenta: mismo dominio (incluye el ingreso único de la institución). */
     private fun sameSite(url: String, p: Profile): Boolean {
         val h = Uri.parse(url).host ?: return false
@@ -641,6 +670,7 @@ class MainActivity : AppCompatActivity() {
                 if (p != null && url != null && trusted(url, p)) view?.evaluateJavascript(HOOK, null)
                 view?.postDelayed({ autoLogin(view) }, 900)
                 if (p != null && url != null && sameSite(url, p)) view?.postDelayed({ alinearPropuesta(view, p) }, 1200)
+                if (seccionPendiente != null) view?.postDelayed({ tocarSeccionPendiente(view) }, 900)
             }
             override fun shouldOverrideUrlLoading(view: WebView?, req: WebResourceRequest?): Boolean {
                 val u = req?.url ?: return false

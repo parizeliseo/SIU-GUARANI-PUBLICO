@@ -1,6 +1,12 @@
 {
  "url": "https://guarani.ejemplo.edu.ar/autogestion/historia_academica",
  "title": "SIU Guaraní - Historia académica",
+ "subs": [
+  "Materias en curso",
+  "Materias aprobadas",
+  "Cursadas aprobadas",
+  "Historia completa"
+ ],
  "login": false,
  "sso": "",
  "captcha": false,

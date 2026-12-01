@@ -46,6 +46,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .prog i{width:12px;height:12px;border-radius:50%;border:2px solid #3A2A00;border-right-color:transparent;animation:gira .8s linear infinite;flex:none}
 .prog span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes gira{to{transform:rotate(360deg)}}
+.hprops-t{font-weight:700;font-size:.72rem;letter-spacing:.8px;text-transform:uppercase;opacity:.85;margin-bottom:6px}
+.hprop{display:block;width:100%;text-align:left;font:inherit;font-size:.84rem;font-weight:600;padding:8px 11px;margin-top:5px;border-radius:10px;
+  border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hprop.on{background:#fff;color:var(--brand-d);border-color:#fff}
+.hprops-n{font-size:.74rem;opacity:.78;margin-top:8px}
 .hnote .hbtn{display:block;width:100%;margin-top:8px;text-align:left;font:inherit;font-weight:600;font-size:.84rem;padding:9px 12px;border-radius:11px;border:0;background:rgba(255,255,255,.18);color:#fff}
 .hnote{font-size:.78rem;background:rgba(0,0,0,.2);border-radius:10px;padding:7px 10px;margin-top:10px;line-height:1.35}
 .rev{font-size:.78rem;opacity:.85;margin-top:12px}
@@ -146,6 +151,29 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
 .filters::-webkit-scrollbar{display:none}
 .f{flex:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 11px;font-size:.8rem;font-weight:600;color:var(--muted)}
 .f.on{background:var(--brand);border-color:var(--brand);color:#fff}
+/* ---------- historia académica ---------- */
+.cuenta-h{font-size:.78rem;color:var(--muted);font-weight:600}
+.hist-c{font-size:.8rem;color:var(--muted);font-weight:600;margin-bottom:2px}
+.hist-c .filters{margin-top:6px}
+.hist-f{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:4px 0 10px;background:var(--soft)}
+.hist-f summary{font-weight:700;font-size:.88rem;cursor:pointer;color:var(--brand)}
+@media (prefers-color-scheme: dark){ .hist-f summary{color:#9FDCC3} }
+.hist-f summary span{font-weight:600;color:var(--muted);font-size:.8rem}
+.hist-tn{font-size:.82rem;margin:8px 0 4px}
+.lnk{border:0;background:none;padding:0;color:var(--brand);font:inherit;font-weight:600;text-decoration:underline}
+.hist-g{margin-top:8px}
+.hist-g b{display:block;font-size:.78rem;color:var(--brand);margin-bottom:4px}
+.hist-g label{display:flex;align-items:center;gap:8px;font-size:.88rem;padding:4px 0}
+.hist-g label.neg{font-style:italic;color:var(--muted)}
+.hist-g input{width:18px;height:18px;accent-color:var(--brand)}
+.hmov{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.hmov .hf{flex:none;width:5.7em;font-size:.76rem;color:var(--muted);padding-top:2px}
+.hmov .hm{flex:1;min-width:0}
+.hmov .hm b{display:block;font-size:.92rem;font-weight:600;line-height:1.25}
+.hmov .hm span{font-size:.78rem;color:var(--muted)}
+.hmov .hn{flex:none;font-weight:700;font-size:1rem;min-width:2em;text-align:right}
+.hmov.neg .hn,.hmov.neg .hm span{color:var(--bad)}
+.btn.mas{width:100%;margin-top:8px}
 .mat{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
 .mat-m{flex:1;min-width:0}.mat-n{font-weight:600;line-height:1.28;overflow-wrap:anywhere}
 .mat-c{font-size:.76rem;color:var(--muted);margin-top:2px}
@@ -228,6 +256,7 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     <button data-to="resumen" class="on">Resumen</button>
     <button data-to="fechas">Exámenes <b id="j-fechas">0</b></button>
     <button data-to="materias">Materias <b id="j-materias">0</b></button>
+    <button data-to="hist">Historia <b id="j-hist">0</b></button>
     <button data-to="novedades">Novedades <b id="j-novedades">0</b></button>
     <button data-to="docs">Documentos <b id="j-docs">0</b></button>
   </nav>
@@ -285,6 +314,17 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     <div id="mat-l"></div>
   </section>
 
+  <section class="card" id="hist" hidden>
+    <div class="card-h"><h2><span class="ic" data-ico="history"></span>Historia académica</h2><span class="cuenta-h" id="hist-n"></span></div>
+    <div class="hist-c"><span>Consultas habituales:</span><div class="filters" id="hist-cons"></div></div>
+    <details class="hist-f" id="hist-fd"><summary>Filtre por <span id="hist-fn"></span></summary>
+      <div class="hist-tn"><button class="lnk" id="hist-todos">Todos</button> / <button class="lnk" id="hist-ninguno">Ninguno</button></div>
+      <div id="hist-grupos"></div>
+    </details>
+    <div id="hist-l"></div>
+    <button class="btn mas" id="hist-mas" hidden>Ver más</button>
+  </section>
+
   <section class="card" id="otra" hidden>
     <div class="card-h"><h2><span class="ic" data-ico="school"></span>Otra propuesta</h2></div>
     <div id="otra-l"></div>
@@ -340,12 +380,16 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     var sub=[]; if(acc.plan) sub.push('Plan: '+acc.plan); if(acc.nombre&&acc.nombre!==acc.institucion&&acc.nombre!==acc.carrera) sub.push('Cuenta: '+acc.nombre);
     if(acc.usuario) sub.push('Usuario: '+acc.usuario);
     $('plan').textContent=sub.join(' · '); $('plan').hidden=!sub.length;
-    // Varias propuestas: cada cuenta sigue una sola, así las notas no se mezclan. Las que no tienen cuenta, con botón.
-    var sinCuenta=(acc.sin_cuenta||[]);
-    var multi=clear($('multi')); multi.hidden=!sinCuenta.length;
-    if(sinCuenta.length){
-      multi.appendChild(el('div',null,'Tu usuario tiene '+((acc.propuestas||[]).length)+' propuestas. Esta cuenta muestra solo «'+(acc.carrera||'')+'», para que las notas no se mezclen. Para ver '+(sinCuenta.length>1?'las otras':'la otra')+':'));
-      sinCuenta.forEach(function(p){ var b=el('button','hbtn','+ Cuenta para '+p); b.onclick=function(){ A('cuentaPara',p); }; multi.appendChild(b); });
+    // Todas tus propuestas, como el selector de Guaraní: cada una es una cuenta (así las notas no se mezclan).
+    // La elegida tiene ✔; las otras cambian a su cuenta, o la crean con el mismo usuario si todavía no existe.
+    var pcs=(acc.propuestas_cuentas||[]);
+    var multi=clear($('multi')); multi.hidden=pcs.length<2;
+    if(pcs.length>1){
+      multi.appendChild(el('div','hprops-t','Tus '+pcs.length+' propuestas'));
+      pcs.forEach(function(p){ var b=el('button','hprop'+(p.actual?' on':''),(p.actual?'✔ ':(p.id?'':'+ '))+p.nombre);
+        b.title=p.actual?'Es la que estás viendo':(p.id?'Ver esta propuesta':'Crear la cuenta de esta propuesta');
+        b.onclick=function(){ if(p.actual) return; if(p.id) A('setActive',p.id); else A('cuentaPara',p.nombre); }; multi.appendChild(b); });
+      multi.appendChild(el('div','hprops-n','Cada propuesta tiene su cuenta, con sus notas y avisos por separado. «+» la crea con tu mismo usuario.'));
     }
     var venc=r.sesion==='vencida'; var chip=$('estado');
     chip.className='chip'+(venc?' bad':(r.ultima_ok_ms?'':' wait'));
@@ -514,6 +558,42 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     $('share-btn').onclick=function(){ var gg=st.filtro==='todas'?'':(g[2]?g[2][0]:''); A('share',gg); };
   }
 
+  // ---------- Historia académica, con los filtros de Guaraní ----------
+  var HGRUPOS=[['Cursadas',[['cur_prom','Promocionada'],['cur_apr','Aprobada'],['cur_des','Desaprobada',1],['cur_aus','Ausente / Libre',1],['cur_enc','En curso']]],
+    ['Exámenes',[['exa_apr','Aprobado'],['exa_des','Desaprobado',1],['exa_aus','Ausente',1]]],
+    ['Reconocimientos',[['rec_eqa','Equivalencias aprobadas'],['rec_eqd','Equivalencias desaprobadas',1],['rec_res','Aprobaciones por resolución'],['rec_cre','Créditos']]]];
+  var TODOS=[]; HGRUPOS.forEach(function(g){ g[1].forEach(function(x){ TODOS.push(x[0]); }); });
+  var HCONS=[['enc','Materias en curso',['cur_enc']],['apr','Materias aprobadas',['cur_prom','exa_apr','rec_eqa','rec_res','rec_cre']],
+    ['cur','Cursadas aprobadas',['cur_prom','cur_apr']],['todo','Historia completa',TODOS]];
+  st.hf=st.hf||TODOS.slice(); st.hver=40;
+  function historia(h){
+    $('hist').hidden=!h.length; $('j-hist').textContent=h.length; if(!h.length) return;
+    var cuenta={}; h.forEach(function(e){ cuenta[e.f]=(cuenta[e.f]||0)+1; });
+    var cons=clear($('hist-cons'));
+    HCONS.forEach(function(k){ var on=k[2].length===st.hf.length&&k[2].every(function(x){ return st.hf.indexOf(x)>=0; });
+      var n=h.filter(function(e){ return k[2].indexOf(e.f)>=0; }).length;
+      var b=el('button','f'+(on?' on':''),k[1]+' '+n); b.onclick=function(){ st.hf=k[2].slice(); st.hver=40; historia(h); }; cons.appendChild(b); });
+    var gs=clear($('hist-grupos'));
+    HGRUPOS.forEach(function(g){ var d=el('div','hist-g'); d.appendChild(el('b',null,g[0]));
+      g[1].forEach(function(x){ var lab=el('label',x[2]?'neg':null); var i=document.createElement('input'); i.type='checkbox'; i.checked=st.hf.indexOf(x[0])>=0;
+        i.onchange=function(){ st.hf=st.hf.filter(function(y){ return y!==x[0]; }); if(i.checked) st.hf.push(x[0]); st.hver=40; historia(h); };
+        lab.appendChild(i); lab.appendChild(document.createTextNode(x[1]+(cuenta[x[0]]?' ('+cuenta[x[0]]+')':''))); d.appendChild(lab); });
+      gs.appendChild(d); });
+    $('hist-todos').onclick=function(){ st.hf=TODOS.slice(); historia(h); };
+    $('hist-ninguno').onclick=function(){ st.hf=[]; historia(h); };
+    $('hist-fn').textContent=st.hf.length===TODOS.length?'· todo':'· '+st.hf.length+' de '+TODOS.length;
+    var vis=h.filter(function(e){ return st.hf.indexOf(e.f)>=0; });
+    $('hist-n').textContent=vis.length+' movimiento'+(vis.length===1?'':'s');
+    var l=clear($('hist-l'));
+    if(!vis.length){ l.appendChild(el('div','empty',st.hf.length?'No hay movimientos con estos filtros.':'Elegí al menos un filtro.')); }
+    vis.slice(0,st.hver).forEach(function(e){ var neg=/_des$|_aus$|_eqd$/.test(e.f); var row=el('div','hmov'+(neg?' neg':''));
+      row.appendChild(el('div','hf',e.fecha?corta(e.fecha):'—'));
+      var m=el('div','hm'); m.appendChild(el('b',null,e.materia)); m.appendChild(el('span',null,e.etiqueta+(e.codigo?' · '+e.codigo:''))); row.appendChild(m);
+      var sin=e.nota===null||e.nota===undefined||e.nota===''; row.appendChild(el('div','hn',sin?'':String(e.nota))); l.appendChild(row); });
+    var mas=$('hist-mas'); mas.hidden=vis.length<=st.hver; mas.textContent='Ver '+Math.min(60,vis.length-st.hver)+' más';
+    mas.onclick=function(){ st.hver+=60; historia(h); };
+  }
+
   function otra(dip){
     $('otra').hidden=!dip.length; var l=clear($('otra-l'));
     dip.forEach(function(m){ var c=cat(m); var row=el('div','mat'); var a=el('div','mat-m'); a.appendChild(el('div','mat-n',m.actividad||m.materia||''));
@@ -540,10 +620,10 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     if(!accs.length) return;
     var r=(data('resumen')[0])||{}; var mats=data('materias'); var cal=data('calendario'); var nov=data('novedades'); var docs=data('documentos'); var dip=data('diplomatura'); var hab=data('habilitaciones');
     encabezado(acc,accs,r);            // el encabezado se rehace siempre: muestra «hace X min»
-    var firma=JSON.stringify([acc.id,r,mats,cal,nov.slice(0,90),docs,dip,hab,A('actualizacion')]);
+    var firma=JSON.stringify([acc.id,r,mats,cal,nov.slice(0,90),docs,dip,hab,A('actualizacion'),data('historia').length]);
     if(!force&&firma===st.firma) return;  // nada cambió: no se redibuja (más fluido)
     st.firma=firma;
-    contar(cal,mats,nov,docs); indicadores(r,mats); rendimiento(r,mats); actualizacion(); abiertas(hab); fechas(cal); finales(mats); novedades(nov); materias(mats); otra(dip); documentos(docs);
+    contar(cal,mats,nov,docs); indicadores(r,mats); rendimiento(r,mats); actualizacion(); abiertas(hab); historia(data('historia')); fechas(cal); finales(mats); novedades(nov); materias(mats); otra(dip); documentos(docs);
     $('foot').textContent=(A('status')||'')+' · Guaraní al día no es una app oficial del SIU.';
   }
 
@@ -553,6 +633,7 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     bell:'M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z',
     book:'M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z',
     school:'M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3 1 9l11 6 9-4.91V17h2V9L12 3z',
+    history:'M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z',
     chart:'M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z',
     pdf:'M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z'};
   document.querySelectorAll('[data-ico]').forEach(function(e){ e.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO[e.getAttribute('data-ico')]+'"/></svg>'; });

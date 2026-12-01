@@ -5,6 +5,29 @@ se instala encima de la anterior y conserva cuentas, datos y ajustes.
 
 ---
 
+## Guaraní al día 2.0 — 1 de diciembre de 2026
+
+La primera versión que llega sola: desde la 1.9, la app avisa y se actualiza con un toque.
+
+**Todo lo de Guaraní, adentro de la app**
+- **Historia académica** en el tablero, movimiento por movimiento, con los mismos filtros que la
+  página: *Consultas habituales* (Materias en curso, Materias aprobadas, Cursadas aprobadas, Historia
+  completa) y *Filtre por* Cursadas (Promocionada, Aprobada, Desaprobada, Ausente/Libre, En curso),
+  Exámenes (Aprobado, Desaprobado, Ausente) y Reconocimientos (Equivalencias aprobadas y
+  desaprobadas, Aprobaciones por resolución, Créditos), con Todos / Ninguno. La app ahora distingue
+  equivalencias, aprobaciones por resolución y créditos (antes los juntaba).
+- **Todas tus propuestas** en el encabezado del tablero, como el selector de Guaraní: la elegida con
+  ✔, las otras a un toque (cambia a su cuenta o la crea). La app toma el nombre completo de cada
+  propuesta cuando la página lo tiene, aunque el menú lo muestre cortado, e ignora el ✔.
+- **Sub-secciones en el Menú**: debajo de cada opción, sus secciones internas (por ejemplo, las 15
+  de *Mis datos personales*: Domicilio, Datos de contacto, Estudios… y las consultas habituales de
+  la *Historia académica*). Al tocar una, se abre la página en esa sección. El buscador las encuentra.
+- Pestaña nueva en la barra del tablero: *Historia*.
+- 3 pruebas nuevas (74 en total), con una página de *Mis datos personales* de ejemplo (datos
+  inventados).
+
+---
+
 ## Guaraní al día 1.9 — 1 de diciembre de 2026
 
 Se instala encima de la 1.8. Es la última que hay que bajar a mano: desde esta versión la app se

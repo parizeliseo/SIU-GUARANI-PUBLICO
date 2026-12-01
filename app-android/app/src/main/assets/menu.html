@@ -42,6 +42,11 @@ button.item + button.item{border-top:1px solid var(--line);border-radius:0}
 .chev{flex:none;width:18px;height:18px;fill:var(--muted);opacity:.6}
 .empty{background:var(--panel);border:1px dashed var(--line);border-radius:var(--r);padding:16px;font-size:.88rem;color:var(--muted);line-height:1.45;margin-bottom:12px}
 .empty button{margin-top:10px;font-size:.88rem;font-weight:600;border-radius:12px;padding:10px 16px;border:0;background:var(--brand);color:#fff}
+.sub-t{display:block;width:100%;text-align:left;border:0;background:transparent;font:inherit;font-size:.8rem;font-weight:600;color:var(--brand);padding:2px 10px 8px 60px}
+@media (prefers-color-scheme: dark){ .sub-t{color:#9FDCC3} }
+.subs{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 10px 60px}
+.sub{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:6px 11px;font:inherit;font-size:.8rem;font-weight:600;color:var(--ink)}
+.sub:active{background:var(--brand-l)}
 .nada{color:var(--muted);font-size:.88rem;padding:8px 14px 12px}
 .foot{color:var(--muted);font-size:.74rem;text-align:center;line-height:1.5;margin-top:14px}
 </style></head><body>
@@ -116,7 +121,7 @@ function icono(t){ var n=norm(t);
 function desc(t){ var n=norm(t); for(var k in DESC){ if(n.indexOf(k)>=0) return DESC[k]; } return ''; }
 function descPub(u){ for(var i=0;i<PUBLICO.length;i++){ if(u.indexOf(PUBLICO[i][1])>=0) return PUBLICO[i][2]; } for(var j=0;j<CUENTA.length;j++){ if(u.indexOf(CUENTA[j][1])>=0) return CUENTA[j][2]; } return ''; }
 function svg(k,cls){ return '<svg class="'+(cls||'')+'" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO[k]+'"/></svg>'; }
-function item(t,u,d,ik){ var b=document.createElement('button'); b.className='item'; b.setAttribute('data-q',norm(t+' '+(d||'')));
+function item(t,u,d,ik){ var b=document.createElement('button'); b.className='item'; b.setAttribute('data-q',norm(t+' '+(d||''))); b.setAttribute('data-url',u);
   var ic=document.createElement('span'); ic.className='ic'; ic.innerHTML=svg(ik||icono(t)); b.appendChild(ic);
   var tx=document.createElement('span'); tx.className='tx'; var x=document.createElement('b'); x.textContent=t; tx.appendChild(x);
   if(d){ var s=document.createElement('span'); s.textContent=d; tx.appendChild(s); } b.appendChild(tx);
@@ -185,12 +190,36 @@ function render(){
     CUENTA.forEach(function(x){ c.appendChild(item(x[0],BASE+x[1],x[2])); });
   }
   if(!p.children.length){ var e=document.createElement('p'); e.className='nada'; e.textContent='Esta institución no publica consultas sin ingresar.'; p.appendChild(e); }
+  subsecciones();
   filtrar();
+}
+// Sub-secciones de cada página (las lee la app al revisar): «Mis datos personales» → Domicilio, Datos de contacto…;
+// «Historia académica» → Materias en curso, Historia completa… Al tocar una, se abre la página en esa sección.
+function mismo(a,b){ function k(u){ return (u||'').split('#')[0].split('?')[0].replace(/\/+$/,'').toLowerCase(); } return k(a)===k(b); }
+function subsecciones(){
+  var sm=[]; try{ sm=JSON.parse(Android.get('submenu')); }catch(e){}
+  sm.forEach(function(s){ if(!s.items||!s.items.length) return;
+    var b=[].slice.call(document.querySelectorAll('#alumno button.item')).filter(function(x){ return mismo(x.getAttribute('data-url'),s.url); })[0];
+    if(!b) return;
+    var t=document.createElement('button'), box=document.createElement('div'), n=s.items.length;
+    t.className='sub-t'; box.className='subs'; box.hidden=true;
+    function rotulo(){ t.textContent=(box.hidden?'▸ ':'▾ ')+n+' secciones de '+(b.querySelector('b')||{}).textContent; }
+    s.items.forEach(function(nombre){ var x=document.createElement('button'); x.className='sub'; x.textContent=nombre; x.setAttribute('data-q',norm(nombre));
+      x.onclick=function(){ try{ Android.openSection(s.url,nombre); }catch(e){} }; box.appendChild(x); });
+    t.onclick=function(){ box.hidden=!box.hidden; rotulo(); }; rotulo();
+    b.setAttribute('data-q',b.getAttribute('data-q')+' '+norm(s.items.join(' ')));
+    b.parentNode.insertBefore(t,b.nextSibling); b.parentNode.insertBefore(box,t.nextSibling);
+  });
 }
 function filtrar(){
   var q=norm(document.getElementById('q').value), hay=0;
   document.querySelectorAll('#todo .grupo').forEach(function(g){ var vis=0;
-    g.querySelectorAll('button.item').forEach(function(b){ var ok=!q||b.getAttribute('data-q').indexOf(q)>=0; b.hidden=!ok; if(ok) vis++; });
+    g.querySelectorAll('button.item').forEach(function(b){ var ok=!q||b.getAttribute('data-q').indexOf(q)>=0; b.hidden=!ok; if(ok) vis++;
+      var t=b.nextSibling, box=t&&t.nextSibling;
+      if(t&&t.className==='sub-t'){ t.hidden=!ok;
+        // Buscando, se despliegan solas las secciones que coinciden.
+        if(q){ var alguna=false; box.querySelectorAll('.sub').forEach(function(x){ var m=x.getAttribute('data-q').indexOf(q)>=0; x.hidden=!m; if(m) alguna=true; }); box.hidden=!(ok&&alguna); }
+        else { box.querySelectorAll('.sub').forEach(function(x){ x.hidden=false; }); } } });
     g.hidden=q&&!vis; hay+=vis; });
   document.getElementById('sin-resultados').hidden=!q||hay>0;
 }

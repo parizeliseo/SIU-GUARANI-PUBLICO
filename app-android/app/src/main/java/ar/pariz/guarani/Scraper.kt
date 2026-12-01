@@ -39,7 +39,9 @@ class Scraper(private val ctx: Context) {
         val propSel: String = "", val props: List<String> = emptyList(),
         val docs: List<Doc> = emptyList(),
         /** Detalle de cada actividad de una página de inscripción (materia → líneas del detalle; null si no se pudo leer). */
-        val actividades: List<Pair<String, List<String>?>> = emptyList()
+        val actividades: List<Pair<String, List<String>?>> = emptyList(),
+        /** Sub-secciones de la página (Domicilio, Datos de contacto…; Materias en curso, Historia completa…). */
+        val subs: List<String> = emptyList()
     ) {
         companion object {
             fun strs(a: JSONArray?): List<String> = if (a == null) emptyList() else (0 until a.length()).map { a.optString(it) }
@@ -53,7 +55,7 @@ class Scraper(private val ctx: Context) {
                 val docs = (0 until ds.length()).mapNotNull { ds.optJSONObject(it) }
                     .map { Doc(it.optString("t"), it.optString("h"), it.optString("tipo"), it.optString("ctx")) }
                 return Page(urlFinal ?: e.optString("url"), e.optString("title"), e.optString("text"), tables,
-                    e.optString("full"), e.optString("propSel"), strs(e.optJSONArray("props")), docs)
+                    e.optString("full"), e.optString("propSel"), strs(e.optJSONArray("props")), docs, subs = strs(e.optJSONArray("subs")))
             }
         }
     }
@@ -176,7 +178,9 @@ class Scraper(private val ctx: Context) {
     while(box&&k++<3&&!box.querySelector('.dropdown-menu a, select, .dropdown-toggle, button')) box=box.parentElement;
     if(box){ var sel=box.querySelector('select, .dropdown-toggle, button, .btn');
       if(sel) propSel = sel.tagName==='SELECT' ? tx(sel.options[sel.selectedIndex]) : tx(sel);
-      box.querySelectorAll('.dropdown-menu a, select option').forEach(function(o){ var t=tx(o); if(t&&props.indexOf(t)<0) props.push(t); }); } }
+      // Nombre completo si la página lo tiene en «title» (en el menú suele verse cortado con «…»).
+      box.querySelectorAll('.dropdown-menu a, select option').forEach(function(o){ var t=tx(o), ti=(o.getAttribute('title')||'').replace(/\s+/g,' ').trim();
+        if(/(\.\.\.|…)$/.test(t)&&ti.length>t.length-3) t=ti; if(t&&props.indexOf(t)<0) props.push(t); }); } }
 
   var docs=[], here=location.href.replace(/#.*/,'');
   main.querySelectorAll('a,button,input[type=button],input[type=submit]').forEach(function(el){
@@ -194,7 +198,20 @@ class Scraper(private val ctx: Context) {
     docs.push({t:label.slice(0,60),h:directo?abs:'',tipo:tipo,ctx:ctx});
   });
 
-  return JSON.stringify({url:location.href,title:document.title,login:!!(pw&&pw.offsetParent!==null),sso:sso,captcha:cap,error:err,
+  // Sub-secciones de la página: listas de enlaces cortos dentro del contenido (p. ej. «Mis datos personales»:
+  // Domicilio, Datos de contacto…; «Historia académica»: Consultas habituales). No se cuentan las listas de materias.
+  var subs=[], vistosS={};
+  main.querySelectorAll('ul,ol,.list-group,.nav').forEach(function(l){
+    if(l.closest('.navbar,.dropdown-menu,header,table')) return;
+    var as=[].slice.call(l.querySelectorAll(':scope > li > a, :scope > a'));
+    if(as.length<3||as.length>25) return;
+    if(as.some(function(a){ return /elegir_|seleccionar_|comision/i.test(a.getAttribute('href')||''); })) return;
+    var ts=as.map(function(a){ return (a.innerText||a.textContent||'').replace(/\s+/g,' ').trim(); })
+      .filter(function(t){ return t.length>=3&&t.length<=60&&/[a-záéíóúñ]{3}/i.test(t); });
+    if(ts.length<3) return;
+    ts.forEach(function(t){ if(!vistosS[t]){ vistosS[t]=1; subs.push(t); } });
+  });
+  return JSON.stringify({url:location.href,title:document.title,subs:subs.slice(0,40),login:!!(pw&&pw.offsetParent!==null),sso:sso,captcha:cap,error:err,
      text:(main&&main.innerText)||'',full:((document.body&&document.body.innerText)||'').slice(0,40000),
      links:links,menu:menu,tables:tables,propSel:propSel,props:props,docs:docs});
 })()"""
@@ -278,7 +295,7 @@ class Scraper(private val ctx: Context) {
         const val ELEGIR_PROPUESTA = """
 (function(obj){
   function tx(e){ return ((e&&(e.innerText||e.textContent))||'').replace(/\s+/g,' ').trim(); }
-  function nm(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^\([^()]{1,20}\)\s*/,'').replace(/[▾▼▸»]+$/,'').replace(/\s+/g,' ').trim(); }
+  function nm(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^[^a-z0-9(]+/,'').replace(/^\([^()]{1,20}\)\s*/,'').replace(/[▾▼▸»]+$/,'').replace(/\s+/g,' ').trim(); }
   var lab=null;
   document.querySelectorAll('span,label,div,li,a,strong,b,p').forEach(function(e){ if(lab) return; var own='';
     e.childNodes.forEach(function(n){ if(n.nodeType===3) own+=n.nodeValue; });
@@ -292,7 +309,7 @@ class Scraper(private val ctx: Context) {
   if(sel){ for(var i=0;i<sel.options.length;i++){ if(nm(tx(sel.options[i]))===o){ sel.selectedIndex=i;
     sel.dispatchEvent(new Event('change',{bubbles:true})); return 'ok'; } } }
   var as=box.querySelectorAll('.dropdown-menu a');
-  for(var j=0;j<as.length;j++){ if(nm(tx(as[j]))===o){ as[j].click(); return 'ok'; } }
+  for(var j=0;j<as.length;j++){ if(nm(tx(as[j]))===o||nm(as[j].getAttribute('title'))===o){ as[j].click(); return 'ok'; } }
   return '';
 })(OBJETIVO)"""
 
@@ -301,6 +318,17 @@ class Scraper(private val ctx: Context) {
             .replace("  var o=nm(obj);\n", "  var o=nm(obj);\n  var actual=box.querySelector('select, .dropdown-toggle, button, .btn');\n" +
                 "  var ac=actual?nm(actual.tagName==='SELECT'?tx(actual.options[actual.selectedIndex]):tx(actual)).replace(/(\\.\\.\\.|…)\\s*$/,'').trim():'';\n" +
                 "  if(ac&&(ac===o||(ac.length>=12&&o.indexOf(ac)===0))) return 'ya';\n")
+
+        /** Toca, dentro de la página, la sección con ese nombre (sub-secciones del Menú). Devuelve "ok" si la encontró. */
+        const val TOCAR_SECCION = """
+(function(obj){
+  function nm(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim(); }
+  var o=nm(obj), main=document.querySelector('#kernel_contenido')||document.body;
+  var c=[].slice.call(main.querySelectorAll('a,button,[role=tab],li'));
+  for(var i=0;i<c.length;i++){ var e=c[i]; if(nm(e.innerText||e.textContent)!==o) continue;
+    var t=e.tagName==='LI'?(e.querySelector('a,button')||e):e; t.scrollIntoView({block:'center'}); t.click(); return 'ok'; }
+  return '';
+})(OBJETIVO)"""
 
         const val EXPLORADO = """JSON.stringify(window.__gad||null)"""
     }
