@@ -349,11 +349,77 @@ object Lector {
             .sortedWith(compareBy({ it.fecha }, { it.hora ?: "" }))
     }
 
+    // ------------------------------------------------------------------ propuesta (carrera) de cada fila
+
+    private val VACIAS = setOf("de", "del", "la", "las", "los", "el", "en", "y", "e", "a", "para", "con")
+    private fun palabras(s: String) = norm(s).replace("…", " ").replace("...", " ").replace(Regex("[^a-z0-9 ]"), " ")
+        .split(' ').filter { it.length >= 2 && it !in VACIAS }
+
+    /**
+     * ¿Es la misma propuesta? Acepta abreviaturas y cortes de Guaraní: «Dip. Univ. en Seguridad y Desar. De
+     * Fronteras» es «Diplomatura Universitaria en Seguridad y Desarrollo de Fronteras», y «Licenciatura en gestión
+     * y seguridad de l…» es la Licenciatura completa. Cada palabra de la más corta tiene que ser el comienzo de una
+     * palabra de la otra, en el mismo orden.
+     */
+    fun mismaPropuesta(a: String, b: String): Boolean {
+        val pa = palabras(limpio(a)); val pb = palabras(limpio(b))
+        if (pa.isEmpty() || pb.isEmpty()) return false
+        fun contenida(x: List<String>, y: List<String>): Boolean {
+            var j = 0
+            for (w in x) {
+                while (j < y.size && !(y[j].startsWith(w) || (w.startsWith(y[j]) && y[j].length >= 3))) j++
+                if (j == y.size) return false
+                j++
+            }
+            return true
+        }
+        val (corta, larga) = if (pa.size <= pb.size) pa to pb else pb to pa
+        // Una sola palabra («Licenciatura») no alcanza para distinguir entre dos carreras.
+        return corta.size >= 2 && contenida(corta, larga) || pa == pb
+    }
+
+    /** ¿El botón «Propuesta:» (que Guaraní suele cortar con «…») muestra esta propuesta? */
+    fun esLaElegida(boton: String, nombre: String): Boolean {
+        val a = norm(limpio(boton)).replace(Regex("(\\.\\.\\.|…)\\s*$"), "").trim()
+        val b = norm(limpio(nombre))
+        return a.isNotEmpty() && (a == b || (a.length >= 12 && b.startsWith(a)) || mismaPropuesta(boton, nombre))
+    }
+
+    /** De las propuestas de la lista, la que corresponde a «buscada» (la más parecida), o null. */
+    fun elegirPropuesta(buscada: String, lista: List<String>): String? {
+        if (buscada.isBlank()) return null
+        lista.firstOrNull { norm(limpio(it)) == norm(limpio(buscada)) }?.let { return it }
+        val cand = lista.filter { mismaPropuesta(it, buscada) }
+        if (cand.size == 1) return cand[0]
+        // Escrita a mano y corta («Licenciatura»): vale si solo una propuesta empieza así.
+        val pb = palabras(buscada)
+        return cand.ifEmpty { lista }.filter { p -> val w = palabras(p); pb.isNotEmpty() && pb.indices.all { i -> i < w.size && w[i].startsWith(pb[i]) } }
+            .singleOrNull()
+    }
+
+    /**
+     * Deja en las tablas solo las filas de la propuesta de la cuenta. «Mis inscripciones» lista todas las
+     * propuestas juntas (columna «Propuesta»): sin esto se mezclaban las materias y exámenes de otra carrera.
+     */
+    fun filtrarPropuesta(p: Scraper.Page, propuesta: String): Scraper.Page {
+        if (propuesta.isBlank()) return p
+        var cambio = false
+        val tablas = p.tables.map { t ->
+            val k = t.head.indexOfFirst { norm(it).trim() == "propuesta" || norm(it).startsWith("propuesta") }
+            if (k < 0) t else {
+                val rows = t.rows.filter { r -> val v = cel(r, k); vacio(v) || mismaPropuesta(v, propuesta) }
+                if (rows.size != t.rows.size) cambio = true
+                t.copy(rows = rows)
+            }
+        }
+        return if (cambio) p.copy(tables = tablas) else p
+    }
+
     // ------------------------------------------------------------------ carrera
 
     private val PROP = Regex("Propuesta:[ \\t]*\\n?[ \\t]*([^\\n\\t]{3,160})", RegexOption.IGNORE_CASE)
     private val PLAN = Regex("Plan:[ \\t]*\\n?[ \\t]*([^\\n\\t]{2,160})", RegexOption.IGNORE_CASE)
-    private fun limpio(s: String): String = s.substringBefore("Plan:").substringBefore("Versión:").substringBefore("Version:")
+    fun limpio(s: String): String = s.substringBefore("Plan:").substringBefore("Versión:").substringBefore("Version:")
         .substringBefore("Perfil:").replace(Regex("^\\([^()]{1,20}\\)\\s*"), "").replace(Regex("[▾▼▸»]+$"), "").trim()
 
     /** Carrera (propuesta) elegida en Guaraní: del plan de estudio o del selector de arriba. */

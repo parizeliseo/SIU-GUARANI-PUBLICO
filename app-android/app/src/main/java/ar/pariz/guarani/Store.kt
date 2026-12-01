@@ -130,6 +130,8 @@ object Store {
     // ----- Estado de la última revisión -----
     fun status(c: Context, pid: String): String = p(c).getString("status_$pid", "Todavía no se revisó esta cuenta.") ?: ""
     fun setStatus(c: Context, pid: String, s: String) { p(c).edit().putString("status_$pid", s).apply() }
+    fun texto(c: Context, pid: String, k: String): String = p(c).getString("t_${pid}_$k", "") ?: ""
+    fun setTexto(c: Context, pid: String, k: String, v: String) { p(c).edit().putString("t_${pid}_$k", v).apply() }
     fun flag(c: Context, pid: String, k: String): Boolean = p(c).getBoolean("f_${pid}_$k", false)
     fun setFlag(c: Context, pid: String, k: String, v: Boolean) { p(c).edit().putBoolean("f_${pid}_$k", v).apply() }
 

@@ -5,6 +5,45 @@ se instala encima de la anterior y conserva cuentas, datos y ajustes.
 
 ---
 
+## Guaraní al día 1.8 — 1 de diciembre de 2026
+
+Se instala encima de la 1.7 y conserva cuentas y contraseñas. Corrige tres problemas.
+
+**Se mezclaban las notas de distintas propuestas (licenciatura y diplomaturas)**
+- Guaraní recuerda en la sesión la propuesta elegida, y la app compartía esa sesión con la pestaña
+  Guaraní: si se cambiaba de propuesta en la página, la revisión siguiente leía la otra carrera y
+  la sumaba a la misma cuenta. Además, *Mis inscripciones* trae juntas las filas de todas las
+  propuestas.
+- Ahora **cada cuenta sigue una sola propuesta**: antes de leer, la app la elige en Guaraní (y al
+  terminar deja la que estaba); si no puede, no lee nada. Las filas de otras propuestas se
+  descartan, aunque Guaraní las abrevie («Dip. Univ. en Seguridad y Desar. De Fronteras») o corte el
+  nombre («Licenciatura en gestión y seguridad de l…»).
+- Dos cuentas con el mismo usuario quedan en propuestas distintas. En Ajustes, *Carrera o
+  propuesta* muestra la lista de propuestas del usuario.
+- El tablero ofrece **+ Cuenta para …** para cada propuesta que todavía no tiene cuenta.
+- La pestaña Guaraní elige sola la propuesta de la cuenta que se está viendo.
+- En la primera revisión con la 1.8, lo ya mezclado se arma de nuevo, sin avisos.
+
+**Las notificaciones no llevaban a donde decían**
+- Una nota nueva abre el tablero **en esa materia** (abierta y resaltada); un examen o recordatorio,
+  *Próximos exámenes*; un cambio en una página (por ejemplo, *Inasistencias*), **esa página** de
+  Guaraní; una inscripción abierta, esa inscripción. Si es de otra cuenta, primero cambia de cuenta.
+- Cada aviso y cada botón tienen su propio código, así Android no confunde el destino de uno con el
+  de otro.
+
+**La app se trababa**
+- La lectura de la contraseña guardada por versiones anteriores abría el formato viejo de cifrado
+  (lento) cada vez que buscaba un dato: ahora se pasa todo una sola vez y el archivo viejo se borra.
+  Lo ya descifrado queda en memoria y la clave se prepara en segundo plano al abrir la app.
+- La revisión en segundo plano ya no descifra usuario y contraseña en el hilo de la pantalla.
+- El tablero se redibuja solo cuando cambia el estado de la revisión, no en cada página leída.
+- Mientras revisa, una franja dorada abajo del tablero dice qué está leyendo (*«Leyendo 12 de 30:
+  Historia académica»*).
+
+- 6 pruebas nuevas de propuestas y destinos de avisos (67 en total).
+
+---
+
 ## Guaraní al día 1.7 — 27 de noviembre de 2026
 
 Se instala encima de la 1.6 y conserva cuentas, contraseñas y datos.

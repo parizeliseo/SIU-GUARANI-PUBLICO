@@ -63,10 +63,11 @@
                 </com.google.android.material.textfield.TextInputLayout>
                 <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilCarrera" style="@style/Campo"
                     android:hint="Carrera o propuesta" app:startIconDrawable="@drawable/ic_book"
-                    app:helperText="Se completa sola al leer Guaraní. Escribila solo si querés otro nombre.">
-                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/setCarrera"
+                    app:endIconMode="dropdown_menu"
+                    app:helperText="Se completa sola al leer Guaraní. Si tu usuario tiene varias, elegí cuál sigue esta cuenta.">
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView android:id="@+id/setCarrera"
                         android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:inputType="textCapSentences" android:importantForAutofill="no"/>
+                        android:inputType="textCapSentences" android:importantForAutofill="no" android:completionThreshold="1"/>
                 </com.google.android.material.textfield.TextInputLayout>
                 <com.google.android.material.textfield.TextInputLayout style="@style/Campo"
                     android:hint="Nombre de esta cuenta" app:startIconDrawable="@drawable/ic_label"

@@ -108,9 +108,13 @@ class MainActivity : AppCompatActivity() {
         }
 
         WorkManager.getInstance(this).getWorkInfosByTagLiveData(CheckWorker.TAG).observe(this) { list ->
-            dashSwipe.isRefreshing = list.any { it.state == WorkInfo.State.RUNNING }
-            refreshPages()
-            updateStatus()
+            val corriendo = list.firstOrNull { it.state == WorkInfo.State.RUNNING }
+            dashSwipe.isRefreshing = corriendo != null
+            // Progreso en vivo arriba del tablero; se redibuja todo solo cuando cambia el estado (no en cada página).
+            val txt = corriendo?.progress?.getString(CheckWorker.PROGRESO).orEmpty()
+            if (::dashWeb.isInitialized) dashWeb.evaluateJavascript("window.dash && dash.progreso && dash.progreso(${JSONObject.quote(if (corriendo != null) txt.ifBlank { "Revisando Guaraní" } else "")})", null)
+            val estados = list.joinToString { it.id.toString() + it.state }
+            if (estados != ultimosEstados) { ultimosEstados = estados; refreshPages(); updateStatus() }
         }
 
         ContextCompat.registerReceiver(this, alTerminarDescarga, IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE),
@@ -144,12 +148,13 @@ class MainActivity : AppCompatActivity() {
         val intento = Store.resumen(this, p.id).optString("ultima_revision")
         if (System.currentTimeMillis() - ultima < 10 * 60_000L) return
         // Si la sesión está vencida y no hay contraseña guardada, insistir no sirve: no se reintenta solo.
-        if (intento.isNotBlank() && Store.resumen(this, p.id).optString("sesion") == "vencida" && Profiles.pass(this, p.id).isEmpty()) return
+        if (intento.isNotBlank() && Store.resumen(this, p.id).optString("sesion") == "vencida" && !Profiles.tienePass(this, p.id)) return
         if (System.currentTimeMillis() - ultimoAuto < 5 * 60_000L) return
         ultimoAuto = System.currentTimeMillis()
         Scheduler.checkNow(this, p.id)
     }
     private var ultimoAuto = 0L
+    private var ultimosEstados = ""
 
     private fun handleIntent(i: Intent?) {
         // Las órdenes con datos (cambiar de cuenta, compartir, agendar, ir a una pestaña) solo valen si las
@@ -178,6 +183,24 @@ class MainActivity : AppCompatActivity() {
             if (p != null && Seguridad.esHttps(u) && sameSite(u, p)) { openInGuarani(u); return }
         }
         irAPestaña(i?.getStringExtra("tab"))
+        // Aviso de nota o examen: el tablero, en esa sección y esa materia.
+        i?.getStringExtra("ir")?.let { sec ->
+            irEnTablero(sec, i.getStringExtra("buscar").orEmpty())
+            i.removeExtra("ir"); i.removeExtra("buscar")
+        }
+    }
+
+    /** Destino del tablero pendiente hasta que termine de cargar (si la app se abrió desde un aviso). */
+    private var irPendiente: Pair<String, String>? = null
+    private var tableroListo = false
+
+    private fun irEnTablero(sec: String, buscar: String) {
+        nav.selectedItemId = R.id.nav_dash
+        if (!tableroListo) { irPendiente = sec to buscar; return }
+        // Después de un cambio de cuenta el tablero se vuelve a dibujar: se espera un instante para no perder el salto.
+        dashWeb.postDelayed({
+            dashWeb.evaluateJavascript("window.dash && dash.refresh(); window.dash && dash.ir && dash.ir(${JSONObject.quote(sec)}, ${JSONObject.quote(buscar)})", null)
+        }, 350)
     }
 
     private fun irAPestaña(tab: String?) {
@@ -225,6 +248,10 @@ class MainActivity : AppCompatActivity() {
         dashWeb.addJavascriptInterface(Bridge(), "Android")
         dashWeb.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, req: WebResourceRequest?): Boolean = true
+            override fun onPageFinished(view: WebView?, url: String?) {
+                tableroListo = true
+                irPendiente?.let { (sec, q) -> irPendiente = null; irEnTablero(sec, q) }
+            }
         }
         dashWeb.loadUrl("file:///android_asset/dashboard.html")
         dashSwipe.setColorSchemeColors(0xFF1F5C4A.toInt())
@@ -254,8 +281,12 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun account(): String {
             val p = cur() ?: return "{}"
             val r = Store.resumen(this@MainActivity, p.id)
+            val props = Profiles.propuestasDelUsuario(this@MainActivity, p)
+            // Propuestas del usuario que no sigue ninguna cuenta (ni esta ni sus hermanas): se ofrecen con un botón.
+            val seguidas = (listOf(p) + Profiles.hermanas(this@MainActivity, p)).map { Profiles.propuestaDe(this@MainActivity, it) }.filter { it.isNotBlank() }
+            val sinCuenta = if (seguidas.isEmpty()) emptyList() else props.filter { pr -> seguidas.none { Lector.norm(it) == Lector.norm(pr) || Lector.mismaPropuesta(it, pr) } }
             return p.json().put("carrera", Profiles.carreraDe(this@MainActivity, p)).put("carrera_manual", p.carrera.isNotBlank())
-                .put("plan", r.optString("plan")).put("propuestas", r.optJSONArray("propuestas") ?: JSONArray())
+                .put("plan", r.optString("plan")).put("propuestas", JSONArray(props)).put("sin_cuenta", JSONArray(sinCuenta))
                 .put("usuario", Profiles.user(this@MainActivity, p.id)).toString()
         }
         /** Compartir calificaciones como texto. cat: "" (todas) o una categoría. */
@@ -263,6 +294,7 @@ class MainActivity : AppCompatActivity() {
         /** Pasar un examen al calendario del teléfono. Recibe el evento como JSON. */
         @JavascriptInterface fun calendar(json: String) { runOnUiThread { agendar(json) } }
         @JavascriptInterface fun exportar() { runOnUiThread { exportarPlanilla() } }
+        @JavascriptInterface fun cuentaPara(propuesta: String) { runOnUiThread { crearCuentaPara(propuesta) } }
         /** Recordatorio propio: abre el calendario con el título listo para elegir fecha. */
         @JavascriptInterface fun reminder(materia: String) {
             runOnUiThread {
@@ -299,6 +331,37 @@ class MainActivity : AppCompatActivity() {
         val materias = Store.arr(this, p.id, "materias")
         if (materias.length() == 0) { toast("Todavía no hay calificaciones para compartir"); return }
         Compartir.enviarTexto(this, Compartir.texto(p.institucion, Profiles.carreraDe(this, p), Store.resumen(this, p.id), materias, cat))
+    }
+
+    private var ultimaAlineacion = 0L
+
+    /**
+     * En la pestaña Guaraní, deja elegida la propuesta de la cuenta (si el usuario tiene varias). Así una cuenta de
+     * la Diplomatura no muestra páginas de la Licenciatura, y un aviso abre la página de la carrera correcta.
+     */
+    private fun alinearPropuesta(view: WebView, p: Profile) {
+        if (cur()?.id != p.id || System.currentTimeMillis() - ultimaAlineacion < 8_000) return
+        val lista = Profiles.propuestasDelUsuario(this, p); if (lista.size < 2) return
+        val objetivo = Lector.elegirPropuesta(Profiles.propuestaDe(this, p), lista) ?: return
+        view.evaluateJavascript(Scraper.ALINEAR_PROPUESTA.replace("OBJETIVO", JSONObject.quote(objetivo))) { r ->
+            if (r?.contains("ok") == true) { ultimaAlineacion = System.currentTimeMillis(); toast("Propuesta: $objetivo") }
+        }
+    }
+
+    /** Nueva cuenta con el mismo usuario y Guaraní, fija en otra propuesta (así cada carrera tiene sus notas). */
+    private fun crearCuentaPara(propuesta: String) {
+        val p = cur() ?: return
+        if (propuesta.isBlank() || propuesta !in Profiles.propuestasDelUsuario(this, p)) return
+        val nombre = propuesta.replace(Regex("\\s+"), " ").let { if (it.length > 42) it.take(40).trimEnd() + "…" else it }
+        val nueva = Profile(Profiles.newId(), nombre, p.institucion, p.url, p.savePass, propuesta)
+        Profiles.save(this, nueva, Profiles.user(this, p.id), if (p.savePass) Profiles.pass(this, p.id).ifEmpty { null } else null)
+        Store.setTexto(this, nueva.id, "propuesta_fija", propuesta)
+        Profiles.setActive(this, nueva.id)
+        Widget.actualizar(this)
+        Scheduler.checkNow(this, nueva.id)
+        toast("Cuenta creada para $nombre. Revisando…")
+        gLoadedFor = null
+        refreshPages()
     }
 
     private fun exportarPlanilla() {
@@ -526,6 +589,7 @@ class MainActivity : AppCompatActivity() {
                 val p = cur()
                 if (p != null && url != null && trusted(url, p)) view?.evaluateJavascript(HOOK, null)
                 view?.postDelayed({ autoLogin(view) }, 900)
+                if (p != null && url != null && sameSite(url, p)) view?.postDelayed({ alinearPropuesta(view, p) }, 1200)
             }
             override fun shouldOverrideUrlLoading(view: WebView?, req: WebResourceRequest?): Boolean {
                 val u = req?.url ?: return false
@@ -714,6 +778,10 @@ class MainActivity : AppCompatActivity() {
         val pass = fPass.text.toString().takeIf { it.isNotEmpty() }
         Profiles.save(this, prof, fUser.text.toString(), if (fSave.isChecked) pass else null)
         if (old != null && old.url != url) { Store.setWatched(this, prof.id, emptyList()); Store.clearSnapshots(this, prof.id) }
+        // Otra carrera para esta cuenta: se vuelve a leer todo desde cero, sin avisos, para no mezclar.
+        if (old != null && Lector.norm(old.carrera) != Lector.norm(prof.carrera)) {
+            Store.setTexto(this, prof.id, "propuesta_fija", ""); Store.setFlag(this, prof.id, "lectura_v3", false)
+        }
         editingId = prof.id
         Profiles.setActive(this, prof.id)
         gLoadedFor = null
@@ -742,11 +810,17 @@ class MainActivity : AppCompatActivity() {
         fInst.setText(p?.institucion ?: "", false)
         fUrl.setText(p?.url ?: ""); fUrl.error = null
         fName.setText(p?.nombre ?: "")
-        fCarrera.setText(p?.carrera ?: "")
-        findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.tilCarrera).helperText =
-            p?.let { Store.resumen(this, it.id).optString("propuesta") }?.takeIf { it.isNotBlank() }
-                ?.let { "Leída de Guaraní: $it. Escribila solo si querés otro nombre." }
-                ?: "Se completa sola al leer Guaraní. Escribila solo si querés otro nombre."
+        (fCarrera as? android.widget.AutoCompleteTextView)?.setText(p?.carrera ?: "", false) ?: fCarrera.setText(p?.carrera ?: "")
+        // Propuestas del usuario para elegir (si tiene varias, cada cuenta sigue una sola y no se mezclan).
+        val props = p?.let { Profiles.propuestasDelUsuario(this, it) } ?: emptyList()
+        (fCarrera as? com.google.android.material.textfield.MaterialAutoCompleteTextView)?.setSimpleItems(props.toTypedArray())
+        val sigue = p?.let { Profiles.propuestaDe(this, it) }.orEmpty()
+        findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.tilCarrera).helperText = when {
+            props.size > 1 -> "Tu usuario tiene ${props.size} propuestas. Esta cuenta sigue: ${sigue.ifBlank { "la que esté elegida en Guaraní" }}. " +
+                "Para ver otra, agregá otra cuenta con el mismo usuario y elegila acá."
+            sigue.isNotBlank() -> "Leída de Guaraní: $sigue."
+            else -> "Se completa sola al leer Guaraní."
+        }
         fUser.setText(p?.let { Profiles.user(this, it.id) } ?: "")
         fPass.setText(p?.let { Profiles.pass(this, it.id) } ?: "")
         fSave.isChecked = p?.savePass ?: true

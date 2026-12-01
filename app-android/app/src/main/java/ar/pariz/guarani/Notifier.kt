@@ -70,15 +70,25 @@ object Notifier {
         })
     }
 
-    private var seq = 0
+    /** Número de aviso único y creciente (se guarda, así no se repite aunque se cierre la app). */
+    @Synchronized
+    private fun siguienteId(c: Context): Int {
+        val p = c.getSharedPreferences("notif", Context.MODE_PRIVATE)
+        val n = (p.getInt("seq", 1000) + 1).let { if (it > 500_000_000) 1000 else it }
+        p.edit().putInt("seq", n).apply()
+        return n
+    }
 
     fun notify(c: Context, channel: String, title: String, text: String, lines: List<String> = emptyList(), tab: String = "dash",
-               pid: String? = null, acciones: List<Accion> = emptyList(), subtexto: String = "", url: String? = null) {
+               pid: String? = null, acciones: List<Accion> = emptyList(), subtexto: String = "", url: String? = null,
+               ir: String? = null, buscar: String? = null) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
-        val id = ((System.currentTimeMillis() % 100_000_000).toInt() * 10 + (seq++ % 10)) xor (title.hashCode() and 0xFFFF)
+        val id = siguienteId(c)
+        // Cada aviso y cada botón tienen su propio código: así Android no mezcla el destino de un aviso con el de otro.
         fun abrir(req: Int, extra: (Intent) -> Unit): PendingIntent {
             val i = Intent(c, MainActivity::class.java).putExtra("tab", tab).putExtra("pid", pid).putExtra("url", url)
+                .putExtra("ir", ir).putExtra("buscar", buscar)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             extra(i)
             Seguridad.firmar(c, i)
@@ -92,14 +102,14 @@ object Notifier {
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(big))
             .setAutoCancel(true)
-            .setContentIntent(abrir(id) {})
+            .setContentIntent(abrir(id * 4) {})
             .setGroup(GROUP)
             .setCategory(if (channel == CH_REC) NotificationCompat.CATEGORY_REMINDER else NotificationCompat.CATEGORY_STATUS)
             .setPriority(if (channel in setOf(CH_NOTAS, CH_INSC, CH_PLAN, CH_REC)) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
         if (subtexto.isNotBlank()) b.setSubText(subtexto.take(48))
         if (channel != CH_VIG && Config.enSilencio(c)) b.setSilent(true)
         acciones.take(3).forEachIndexed { n, a ->
-            b.addAction(0, a.etiqueta, abrir(id + 1 + n) { it.putExtra("hacer", a.hacer).putExtra("datos", a.datos).putExtra("nid", id) })
+            b.addAction(0, a.etiqueta, abrir(id * 4 + 1 + n) { it.putExtra("hacer", a.hacer).putExtra("datos", a.datos).putExtra("nid", id) })
         }
         runCatching { NotificationManagerCompat.from(c).notify(id, b.build()) }
     }

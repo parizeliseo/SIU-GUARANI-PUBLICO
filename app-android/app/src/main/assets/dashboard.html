@@ -41,6 +41,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .carr{font-family:"Noto Serif",Georgia,serif;font-size:1.42rem;line-height:1.22;margin-top:1px}
 .carr.vacia{font-family:inherit;font-size:.92rem;opacity:.85;font-style:italic}
 .hsub{font-size:.8rem;opacity:.82;margin-top:4px}
+.prog{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:9px;font-size:.8rem;font-weight:600;
+  background:var(--gold);color:#3A2A00;padding:9px 16px;box-shadow:0 -2px 10px rgba(0,0,0,.15)}
+.prog i{width:12px;height:12px;border-radius:50%;border:2px solid #3A2A00;border-right-color:transparent;animation:gira .8s linear infinite;flex:none}
+.prog span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes gira{to{transform:rotate(360deg)}}
+.hnote .hbtn{display:block;width:100%;margin-top:8px;text-align:left;font:inherit;font-weight:600;font-size:.84rem;padding:9px 12px;border-radius:11px;border:0;background:rgba(255,255,255,.18);color:#fff}
 .hnote{font-size:.78rem;background:rgba(0,0,0,.2);border-radius:10px;padding:7px 10px;margin-top:10px;line-height:1.35}
 .rev{font-size:.78rem;opacity:.85;margin-top:12px}
 .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -143,6 +149,8 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
 .mat-c{font-size:.76rem;color:var(--muted);margin-top:2px}
 .mat-d{font-size:.8rem;color:var(--muted);margin-top:5px;line-height:1.35;display:none}
 .mat.open .mat-d{display:block}
+.flash{animation:flash 2.4s ease-out}
+@keyframes flash{0%,30%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
 .mat-s{flex:none;text-align:right;min-width:74px}
 .nota{font-size:1.5rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .nota.sin{font-size:1rem;color:var(--muted);font-weight:500}
@@ -185,6 +193,7 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
 </section>
 
 <div id="app" class="wrap" hidden>
+  <div class="prog" id="prog" hidden><i></i><span id="prog-t"></span></div>
   <header class="hero">
     <div class="hero-top">
       <span class="logo"><i></i>Guaraní al día</span>
@@ -322,9 +331,13 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     var sub=[]; if(acc.plan) sub.push('Plan: '+acc.plan); if(acc.nombre&&acc.nombre!==acc.institucion&&acc.nombre!==acc.carrera) sub.push('Cuenta: '+acc.nombre);
     if(acc.usuario) sub.push('Usuario: '+acc.usuario);
     $('plan').textContent=sub.join(' · '); $('plan').hidden=!sub.length;
-    var otras=(acc.propuestas||[]).filter(function(p){ return norm(p)!==norm(acc.carrera); });
-    var multi=$('multi'); multi.hidden=!otras.length||acc.carrera_manual;
-    if(otras.length) multi.textContent='Tu usuario tiene '+(otras.length+1)+' propuestas. La app sigue la que está elegida en Guaraní'+(acc.carrera?' («'+acc.carrera+'»)':'')+'. Para ver otra, cambiala en la pestaña Guaraní y tocá Actualizar.';
+    // Varias propuestas: cada cuenta sigue una sola, así las notas no se mezclan. Las que no tienen cuenta, con botón.
+    var sinCuenta=(acc.sin_cuenta||[]);
+    var multi=clear($('multi')); multi.hidden=!sinCuenta.length;
+    if(sinCuenta.length){
+      multi.appendChild(el('div',null,'Tu usuario tiene '+((acc.propuestas||[]).length)+' propuestas. Esta cuenta muestra solo «'+(acc.carrera||'')+'», para que las notas no se mezclen. Para ver '+(sinCuenta.length>1?'las otras':'la otra')+':'));
+      sinCuenta.forEach(function(p){ var b=el('button','hbtn','+ Cuenta para '+p); b.onclick=function(){ A('cuentaPara',p); }; multi.appendChild(b); });
+    }
     var venc=r.sesion==='vencida'; var chip=$('estado');
     chip.className='chip'+(venc?' bad':(r.ultima_ok_ms?'':' wait'));
     chip.textContent=venc?'Sesión cerrada':(r.ultima_ok_ms?'Sesión abierta':'Sin revisar');
@@ -543,7 +556,19 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
   };
 
   $('q').addEventListener('input',function(){ st.q=this.value; materias(data('materias')); });
-  window.dash={refresh:function(){ render(false); }};
+  // Destino de un aviso: la sección y, si viene, la materia (la busca, la abre y la resalta).
+  function ir(sec, q){
+    if(sec==='materias'&&q){ st.filtro='todas'; st.q=q; $('q').value=q; materias(data('materias')); }
+    var t=$(sec)||$('resumen'); if(!t||t.hidden) t=$('resumen');
+    t.scrollIntoView({behavior:'smooth',block:'start'});
+    if(sec==='materias'&&q){ var filas=[].slice.call(document.querySelectorAll('#mat-l .mat'));
+      var row=filas.filter(function(f){ var n=f.querySelector('.mat-n'); return n&&norm(n.textContent)===norm(q); })[0]||filas[0];
+      if(row){ row.scrollIntoView({behavior:'smooth',block:'center'}); row.classList.add('open','flash'); setTimeout(function(){ row.classList.remove('flash'); },2600); } }
+    else { t.classList.add('flash'); setTimeout(function(){ t.classList.remove('flash'); },2600); }
+  }
+  // Qué está haciendo la revisión (vacío = terminó).
+  function progreso(t){ var p=$('prog'); if(!p) return; p.hidden=!t; $('prog-t').textContent=t||''; }
+  window.dash={refresh:function(){ render(false); }, ir:ir, progreso:progreso};
   window.setAppStatus=function(){ var f=$('foot'); if(f&&!$('app').hidden) f.textContent=(A('status')||'')+' · Guaraní al día no es una app oficial del SIU.'; };
   render(true);
   setInterval(function(){ render(false); },60000);

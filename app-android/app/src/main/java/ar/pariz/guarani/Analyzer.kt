@@ -10,7 +10,7 @@ import java.time.ZonedDateTime
 class Analyzer(private val c: Context, private val prof: Profile) {
     private val pid = prof.id
 
-    data class Change(val page: String, val kind: String, val added: List<String>, val removed: List<String>)
+    data class Change(val page: String, val kind: String, val added: List<String>, val removed: List<String>, val url: String = "")
 
     companion object {
         private val NOISE = listOf(
@@ -178,7 +178,10 @@ class Analyzer(private val c: Context, private val prof: Profile) {
         }
     }
 
-    fun process(r: Scraper.Result) {
+    fun process(leido: Scraper.Result) {
+        // Solo las filas de la propuesta de la cuenta («Mis inscripciones» trae las de todas las carreras juntas).
+        val propuesta = leido.propuesta.ifBlank { Profiles.propuestaDe(c, prof) }
+        val r = if (propuesta.isBlank()) leido else leido.copy(pages = leido.pages.map { Lector.filtrarPropuesta(it, propuesta) })
         val res = Store.resumen(c, pid)
         res.put("ultima_revision", Store.nowIso())
 
@@ -190,10 +193,11 @@ class Analyzer(private val c: Context, private val prof: Profile) {
                 Scraper.State.NEED_LOGIN -> "La sesión de Guaraní venció y la contraseña no está guardada: entrá desde la pestaña Guaraní."
                 Scraper.State.LOGIN_FAILED -> "Guaraní rechazó el usuario o la clave. ${r.message}".trim()
                 Scraper.State.CAPTCHA -> "Guaraní pide un captcha: entrá una vez desde la pestaña Guaraní."
+                Scraper.State.PROPUESTA -> "${r.message}. No se revisó, para no mezclar notas de otra carrera. Revisá la carrera de la cuenta en Ajustes."
                 else -> ""
             }
             Store.setStatus(c, pid, "${Store.shortNow()} · $msg")
-            if (r.state != Scraper.State.OFFLINE) {
+            if (r.state != Scraper.State.OFFLINE && r.state != Scraper.State.PROPUESTA) {
                 res.put("sesion", "vencida"); Store.putResumen(c, pid, res)
                 if (!Store.flag(c, pid, "session_warned")) {
                     Store.setFlag(c, pid, "session_warned", true)
@@ -203,6 +207,16 @@ class Analyzer(private val c: Context, private val prof: Profile) {
             return
         }
         Store.setFlag(c, pid, "session_warned", false)
+        // La primera vez, la cuenta queda fija en la propuesta que estaba elegida.
+        if (prof.carrera.isBlank() && Profiles.propuestaFija(c, pid).isBlank() && r.propuesta.isNotBlank())
+            Store.setTexto(c, pid, "propuesta_fija", r.propuesta)
+        // Hasta la 1.7 se podían mezclar notas de dos propuestas: una vez se arma todo de nuevo, sin avisar.
+        val rehacer = !Store.flag(c, pid, "lectura_v3") && Store.flag(c, pid, "first_ok")
+        if (rehacer) {
+            Store.clearSnapshots(c, pid)
+            for (k in listOf("notas_init", "fechas_init", "first_ok")) Store.setFlag(c, pid, k, false)
+            for (n in listOf("avisadas", "fechas_avisadas", "materias", "calendario", "habilitaciones", "diplomatura")) Store.put(c, pid, n, JSONArray())
+        }
         res.put("sesion", "ok")
         res.put("ultima_ok_ms", System.currentTimeMillis())
 
@@ -227,7 +241,7 @@ class Analyzer(private val c: Context, private val prof: Profile) {
             val oldSet = old.toHashSet(); val nowSet = now.toHashSet()
             val added = now.filter { it !in oldSet }
             val removed = old.filter { it !in nowSet }
-            if (added.isNotEmpty() || removed.isNotEmpty()) changes.add(Change(pageName(p), kindOf(p.url, p.title), added, removed))
+            if (added.isNotEmpty() || removed.isNotEmpty()) changes.add(Change(pageName(p), kindOf(p.url, p.title), added, removed, p.url))
         }
 
         // 2) Materias y calificaciones.
@@ -250,7 +264,7 @@ class Analyzer(private val c: Context, private val prof: Profile) {
             r.pages.any { kindOf(it.url, it.title) in setOf("inscripciones", "examen") })
 
         // 3b) Inscripciones habilitadas, materia por materia.
-        val habilitadas = habilitaciones(r.pages)
+        val habilitadas = habilitaciones(r.pages).let { if (rehacer) emptyList() else it }
 
         // 4) Carrera, documentos oficiales y resumen.
         Lector.carrera(r.pages)?.let { ca ->
@@ -258,6 +272,8 @@ class Analyzer(private val c: Context, private val prof: Profile) {
             if (ca.plan.isNotBlank()) res.put("plan", ca.plan)
             res.put("propuestas", JSONArray(ca.todas))
         }
+        if (r.propuesta.isNotBlank()) res.put("propuesta", r.propuesta)
+        if (r.propuestas.isNotEmpty()) res.put("propuestas", JSONArray(r.propuestas))
         guardarDocumentos(r.pages)
         resumir(res, r.pages)
         Store.putResumen(c, pid, res)
@@ -268,14 +284,16 @@ class Analyzer(private val c: Context, private val prof: Profile) {
             notify(Notifier.CH_NOTAS,
                 if (gradeMsgs.size == 1) "Nueva calificación en Guaraní" else "${gradeMsgs.size} calificaciones nuevas",
                 gradeMsgs.first(), gradeMsgs,
-                acciones = listOf(Notifier.Accion("Compartir", "compartir", gradeMsgs.joinToString("\n"))))
+                acciones = listOf(Notifier.Accion("Compartir", "compartir", gradeMsgs.joinToString("\n"))),
+                // Al tocarlo: el tablero, en esa materia (o en la lista de materias si son varias).
+                ir = "materias", buscar = if (gradeMsgs.size == 1) gradeMsgs[0].substringBefore(":").trim() else null)
         }
         for (e in nuevosEventos) {
             val cuando = fechaLarga(e.fecha) + (e.hora?.let { " a las $it" } ?: "")
             Store.addNovedad(c, pid, "Exámenes", "${e.titulo} — $cuando")
             notify(Notifier.CH_INSC, if (e.tipo == "examen") "Nueva fecha de examen" else "Nueva evaluación", "${e.materia} — $cuando",
                 listOfNotNull("${e.materia} — $cuando", e.detalle.ifBlank { null }),
-                acciones = listOf(Notifier.Accion("Agendar", "agendar", eventoJson(e).toString())))
+                acciones = listOf(Notifier.Accion("Agendar", "agendar", eventoJson(e).toString())), ir = "fechas")
         }
         for ((avisos, url) in habilitadas) {
             val (t, txt, ls) = Habilitaciones.mensaje(avisos)
@@ -293,11 +311,14 @@ class Analyzer(private val c: Context, private val prof: Profile) {
             val yaAvisado = materiasConFecha.isNotEmpty() && ch.added.any { l -> materiasConFecha.any { norm(l).contains(it) } }
             if (h != null) {
                 Store.addNovedad(c, pid, h.third, "${h.first}: ${first.take(160)}")
-                if (!yaAvisado) notify(h.second, h.first, first, detail, tab = if (h.second == Notifier.CH_NOTAS) "dash" else "web")
+                if (!yaAvisado) {
+                    if (h.second == Notifier.CH_NOTAS) notify(h.second, h.first, first, detail, ir = "materias")
+                    else notify(h.second, h.first, first, detail, tab = "web", url = ch.url)    // abre esa misma página
+                }
             } else {
                 Store.addNovedad(c, pid, "Cambio", "${ch.page}: ${first.take(160)}")
                 if (notifyAll && !yaAvisado && !(ch.kind in setOf("nota", "plan") && gradeMsgs.isNotEmpty()))
-                    notify(Notifier.CH_CAMBIOS, "Cambió algo en ${ch.page}", first, detail, tab = "web")
+                    notify(Notifier.CH_CAMBIOS, "Cambió algo en ${ch.page}", first, detail, tab = "web", url = ch.url)
             }
         }
         if (baseline > 0 && changes.isEmpty() && gradeMsgs.isEmpty() && !Store.flag(c, pid, "baseline_done")) {
@@ -306,6 +327,7 @@ class Analyzer(private val c: Context, private val prof: Profile) {
         }
         Store.setFlag(c, pid, "first_ok", true)
         Store.setFlag(c, pid, "lectura_v2", true)
+        Store.setFlag(c, pid, "lectura_v3", true)
         val total = changes.size + gradeMsgs.size + nuevosEventos.size
         Store.setStatus(c, pid, "${Store.shortNow()} · ${r.pages.size} páginas revisadas · " +
             if (total == 0) "sin cambios" else "$total novedad(es)")
@@ -408,7 +430,7 @@ class Analyzer(private val c: Context, private val prof: Profile) {
             val hora = o.optString("hora").ifBlank { null }
             notify(Notifier.CH_REC, "$cuando: ${o.optString("evento")}",
                 fechaLarga(o.optString("fecha")) + (hora?.let { " a las $it" } ?: "") + o.optString("detalle").let { if (it.isBlank()) "" else " · $it" },
-                acciones = listOf(Notifier.Accion("Agendar", "agendar", o.toString())))
+                acciones = listOf(Notifier.Accion("Agendar", "agendar", o.toString())), ir = "fechas")
         }
     }
 
@@ -501,9 +523,9 @@ class Analyzer(private val c: Context, private val prof: Profile) {
     }
 
     private fun notify(ch: String, title: String, text: String, lines: List<String> = emptyList(), tab: String = "dash",
-                       acciones: List<Notifier.Accion> = emptyList(), url: String? = null) {
+                       acciones: List<Notifier.Accion> = emptyList(), url: String? = null, ir: String? = null, buscar: String? = null) {
         val t = if (Profiles.all(c).size > 1) "${prof.nombre} · $title" else title
-        Notifier.notify(c, ch, t, text, lines, tab, pid, acciones, Profiles.carreraDe(c, prof), url)
+        Notifier.notify(c, ch, t, text, lines, tab, pid, acciones, Profiles.carreraDe(c, prof), url, ir, buscar)
     }
 
     // ------------------------------------------------------------------ respaldo (otros formatos)

@@ -97,10 +97,14 @@ class FlujoTest {
         assertEquals("Programación II: nota provisoria, examen aprobado con 9.", texto(nota))
         assertEquals(Notifier.CH_NOTAS, nota.channelId)
         assertEquals("Compartir", nota.actions.single().title.toString())
+        // Al tocarla: el tablero, en esa materia.
+        val destino = org.robolectric.Shadows.shadowOf(nota.contentIntent).savedIntent
+        assertEquals("materias", destino.getStringExtra("ir")); assertEquals("Programación II", destino.getStringExtra("buscar"))
         val ex = ns.single { titulo(it) == "Nueva fecha de examen" }
         assertEquals(Notifier.CH_INSC, ex.channelId)
         assertTrue(texto(ex).contains("Programación II — sábado 10/07 a las 09:30"))
         assertEquals("Agendar", ex.actions.single().title.toString())
+        assertEquals("fechas", org.robolectric.Shadows.shadowOf(ex.contentIntent).savedIntent.getStringExtra("ir"))
         // El mismo examen no se avisa dos veces (como «novedad en tus inscripciones» y como fecha nueva)
         assertEquals("avisos: " + ns.map { titulo(it) }, 2, ns.size)
 
@@ -171,9 +175,11 @@ class FlujoTest {
         assertTrue("actualizar la app no debe generar avisos", avisos().isEmpty())
         val m = Store.arr(c, prof.id, "materias")
         val l = (0 until m.length()).map { m.getJSONObject(it) }
-        assertEquals(11, l.size)                                                  // las 10 del plan + la que Guaraní no nombró
+        // Desde la 1.8 se arma todo de nuevo con la propuesta de la cuenta: quedan las 10 del plan y se va la
+        // «materia de otro plan» (era justamente lo que mezclaba carreras).
+        assertEquals(10, l.size)
         assertEquals("aprobada", l.first { it.getString("codigo") == "SI-101" }.getString("cat"))
-        assertEquals("aprobada", l.first { it.getString("codigo") == "X-9" }.getString("cat"))
+        assertTrue(l.none { it.getString("codigo") == "X-9" })
     }
 
     @Test fun compartirCalificaciones() {

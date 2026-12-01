@@ -3,6 +3,7 @@ package ar.pariz.guarani
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -14,6 +15,8 @@ class CheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
     companion object {
         const val TAG = "guarani-check"
         private val lock = Mutex()
+        /** Lo que está haciendo la revisión, para mostrarlo en el tablero. */
+        const val PROGRESO = "progreso"
         private const val PRESUPUESTO_MS = 9 * 60_000L
         private const val MINIMO_MS = 90_000L
     }
@@ -32,11 +35,17 @@ class CheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
                 if (queda < MINIMO_MS) break
                 Store.ensureSeed(c, prof.id)
                 Store.setUltimaRevision(c, prof.id)
+                Profiles.asignarPropuesta(c, prof)
                 try {
+                    // Datos de la cuenta fuera del hilo de la pantalla (descifrar no traba la app abierta).
+                    val user = Profiles.user(c, prof.id); val pass = Profiles.pass(c, prof.id)
+                    val watched = Store.watched(c, prof.id); val propuesta = Profiles.propuestaDe(c, prof)
+                    val quien = if (cuentas.size > 1) prof.nombre + ": " else ""
                     val r = withTimeout(minOf(6 * 60_000L, queda)) {
                         withContext(Dispatchers.Main) {
                             Profiles.useSessionOf(c, prof)
-                            Scraper(c).run(prof.url, Profiles.user(c, prof.id), Profiles.pass(c, prof.id), Store.watched(c, prof.id))
+                            Scraper(c).apply { progreso = { setProgressAsync(workDataOf(PROGRESO to quien + it)) } }
+                                .run(prof.url, user, pass, watched, propuesta)
                         }
                     }
                     Analyzer(c, prof).process(r)

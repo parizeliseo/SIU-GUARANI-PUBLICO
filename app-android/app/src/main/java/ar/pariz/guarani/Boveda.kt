@@ -41,8 +41,20 @@ object Boveda {
     @Synchronized
     private fun key(c: Context): SecretKey = clave ?: claveDe(c.applicationContext).also { clave = it }
 
-    /** Para las pruebas: olvida la clave en memoria. */
-    internal fun reiniciar() { clave = null }
+    /** Para las pruebas: olvida la clave y lo leído en memoria. */
+    internal fun reiniciar() { clave = null; leidos.clear(); legadoRevisado = false }
+
+    /** Lo ya descifrado, en memoria: leer el usuario o la contraseña no vuelve a tocar el Keystore. */
+    private val leidos = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /**
+     * Prepara la clave y pasa lo de versiones anteriores al formato nuevo. Se llama al abrir la app, en segundo
+     * plano: así la primera lectura en pantalla no espera al Keystore (era lo que trababa la app).
+     */
+    fun precalentar(c: Context) { runCatching { key(c); migrarLegado(c) } }
+
+    /** ¿Hay un valor guardado? (sin descifrarlo) */
+    fun tiene(c: Context, nombre: String): Boolean = p(c).contains(nombre) || leidos.containsKey(nombre)
 
     private fun p(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -61,34 +73,45 @@ object Boveda {
     }.getOrNull()
 
     fun get(c: Context, nombre: String): String {
-        p(c).getString(nombre, null)?.let { return descifrar(c, it) ?: "" }
-        // ¿Lo guardó una versión anterior? Se pasa al formato nuevo y se borra de allá.
-        val viejo = Legado.leer(c, nombre) ?: return ""
-        put(c, nombre, viejo); Legado.borrar(c, nombre)
-        return viejo
+        leidos[nombre]?.let { return it }
+        migrarLegado(c)
+        val v = p(c).getString(nombre, null)?.let { descifrar(c, it) } ?: return ""
+        leidos[nombre] = v
+        return v
     }
 
     fun put(c: Context, nombre: String, valor: String) {
-        runCatching { p(c).edit().putString(nombre, cifrar(c, valor)).apply() }
+        runCatching { p(c).edit().putString(nombre, cifrar(c, valor)).apply(); leidos[nombre] = valor }
     }
 
     fun remove(c: Context, vararg nombres: String) {
-        val e = p(c).edit(); nombres.forEach { e.remove(it) }; e.apply()
-        nombres.forEach { Legado.borrar(c, it) }
+        val e = p(c).edit(); nombres.forEach { e.remove(it); leidos.remove(it) }; e.apply()
     }
 
-    /** Lectura de lo guardado con EncryptedSharedPreferences (versiones 1.0 a 1.5). */
-    private object Legado {
-        @Suppress("DEPRECATION")
-        private fun prefs(c: Context) = runCatching {
-            if (!File(c.applicationInfo.dataDir, "shared_prefs/cred.xml").exists()) return@runCatching null
-            val k = androidx.security.crypto.MasterKey.Builder(c).setKeyScheme(androidx.security.crypto.MasterKey.KeyScheme.AES256_GCM).build()
-            androidx.security.crypto.EncryptedSharedPreferences.create(c, "cred", k,
-                androidx.security.crypto.EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                androidx.security.crypto.EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM)
-        }.getOrNull()
+    // ----- Versiones 1.0 a 1.5 (EncryptedSharedPreferences) -----
+    // Antes se abría ese archivo cada vez que se buscaba un dato que no estaba (lento: cientos de milisegundos
+    // por vez). Ahora se pasa todo junto una sola vez y el archivo viejo se borra.
+    @Volatile private var legadoRevisado = false
 
-        fun leer(c: Context, nombre: String): String? = runCatching { prefs(c)?.getString(nombre, null) }.getOrNull()
-        fun borrar(c: Context, nombre: String) { runCatching { prefs(c)?.edit()?.remove(nombre)?.apply() } }
+    @Synchronized
+    private fun migrarLegado(c: Context) {
+        if (legadoRevisado) return
+        val viejo = File(c.applicationInfo.dataDir, "shared_prefs/cred.xml")
+        if (viejo.exists()) {
+            runCatching {
+                @Suppress("DEPRECATION")
+                val k = androidx.security.crypto.MasterKey.Builder(c).setKeyScheme(androidx.security.crypto.MasterKey.KeyScheme.AES256_GCM).build()
+                @Suppress("DEPRECATION")
+                val ep = androidx.security.crypto.EncryptedSharedPreferences.create(c, "cred", k,
+                    androidx.security.crypto.EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                    androidx.security.crypto.EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM)
+                val e = p(c).edit()
+                for ((n, v) in ep.all) if (v is String && !p(c).contains(n)) { e.putString(n, cifrar(c, v)); leidos[n] = v }
+                e.commit()
+            }
+            // Pasado (o ilegible): se borra para no volver a abrirlo nunca más.
+            runCatching { c.deleteSharedPreferences("cred") }
+        }
+        legadoRevisado = true
     }
 }

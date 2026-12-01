@@ -22,7 +22,7 @@ import kotlin.coroutines.resume
  */
 class Scraper(private val ctx: Context) {
 
-    enum class State { OK, NEED_LOGIN, LOGIN_FAILED, CAPTCHA, OFFLINE }
+    enum class State { OK, NEED_LOGIN, LOGIN_FAILED, CAPTCHA, OFFLINE, PROPUESTA }
 
     /** Una tabla de Guaraní: el título de la sección donde está, los encabezados y las filas. */
     data class Table(val sec: String, val head: List<String>, val rows: List<List<String>>)
@@ -42,7 +42,7 @@ class Scraper(private val ctx: Context) {
         val actividades: List<Pair<String, List<String>?>> = emptyList()
     ) {
         companion object {
-            private fun strs(a: JSONArray?): List<String> = if (a == null) emptyList() else (0 until a.length()).map { a.optString(it) }
+            fun strs(a: JSONArray?): List<String> = if (a == null) emptyList() else (0 until a.length()).map { a.optString(it) }
             fun fromJson(e: JSONObject, urlFinal: String? = null): Page {
                 val ts = e.optJSONArray("tables") ?: JSONArray()
                 val tables = (0 until ts.length()).mapNotNull { ts.optJSONObject(it) }.map { t ->
@@ -60,10 +60,15 @@ class Scraper(private val ctx: Context) {
 
     data class Result(val state: State, val pages: List<Page>, val discovered: List<String>, val message: String = "",
                       val menu: List<Opcion> = emptyList(),
-                      val menuPublico: List<Opcion> = emptyList())
+                      val menuPublico: List<Opcion> = emptyList(),
+                      /** Propuesta (carrera) con la que se leyó todo, y todas las del usuario. */
+                      val propuesta: String = "", val propuestas: List<String> = emptyList())
 
     /** Opción del menú de Guaraní: título, dirección y sección a la que pertenece («Reportes», «Trámites»…; vacía si va suelta). */
     data class Opcion(val titulo: String, val url: String, val seccion: String = "")
+
+    /** Avisa en qué anda la revisión («Leyendo 3 de 25: Historia académica»). */
+    var progreso: (String) -> Unit = {}
 
     private lateinit var wv: WebView
     @Volatile private var loading = false
@@ -269,6 +274,34 @@ class Scraper(private val ctx: Context) {
   Promise.all([obrero(),obrero(),obrero(),obrero()]).then(function(){ window.__gad.items=res; window.__gad.listo=true; });
   return String(lista.length);
 })()"""
+        /** Toca, en el selector «Propuesta:» de Guaraní, la opción con ese nombre. Devuelve "ok" si la encontró. */
+        const val ELEGIR_PROPUESTA = """
+(function(obj){
+  function tx(e){ return ((e&&(e.innerText||e.textContent))||'').replace(/\s+/g,' ').trim(); }
+  function nm(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^\([^()]{1,20}\)\s*/,'').replace(/[▾▼▸»]+$/,'').replace(/\s+/g,' ').trim(); }
+  var lab=null;
+  document.querySelectorAll('span,label,div,li,a,strong,b,p').forEach(function(e){ if(lab) return; var own='';
+    e.childNodes.forEach(function(n){ if(n.nodeType===3) own+=n.nodeValue; });
+    if(/^\s*Propuesta:?\s*$/i.test(own)) lab=e; });
+  if(!lab) return '';
+  var box=lab.parentElement, k=0;
+  while(box&&k++<3&&!box.querySelector('.dropdown-menu a, select, .dropdown-toggle, button')) box=box.parentElement;
+  if(!box) return '';
+  var o=nm(obj);
+  var sel=box.querySelector('select');
+  if(sel){ for(var i=0;i<sel.options.length;i++){ if(nm(tx(sel.options[i]))===o){ sel.selectedIndex=i;
+    sel.dispatchEvent(new Event('change',{bubbles:true})); return 'ok'; } } }
+  var as=box.querySelectorAll('.dropdown-menu a');
+  for(var j=0;j<as.length;j++){ if(nm(tx(as[j]))===o){ as[j].click(); return 'ok'; } }
+  return '';
+})(OBJETIVO)"""
+
+        /** Como ELEGIR_PROPUESTA, pero solo toca si la elegida es otra: devuelve "ya", "ok" o "". */
+        val ALINEAR_PROPUESTA: String = ELEGIR_PROPUESTA
+            .replace("  var o=nm(obj);\n", "  var o=nm(obj);\n  var actual=box.querySelector('select, .dropdown-toggle, button, .btn');\n" +
+                "  var ac=actual?nm(actual.tagName==='SELECT'?tx(actual.options[actual.selectedIndex]):tx(actual)).replace(/(\\.\\.\\.|…)\\s*$/,'').trim():'';\n" +
+                "  if(ac&&(ac===o||(ac.length>=12&&o.indexOf(ac)===0))) return 'ya';\n")
+
         const val EXPLORADO = """JSON.stringify(window.__gad||null)"""
     }
 
@@ -364,10 +397,19 @@ class Scraper(private val ctx: Context) {
         return true
     }
 
+    /** Elige una propuesta en el selector de arriba de Guaraní y espera a que la página se actualice. */
+    private suspend fun elegirPropuesta(nombre: String): Boolean {
+        if (eval(ELEGIR_PROPUESTA.replace("OBJETIVO", JSONObject.quote(nombre))).isEmpty()) return false
+        delay(600)
+        waitIdle(false)
+        return true
+    }
+
     /** Lee el detalle de cada actividad de la página de inscripción abierta (hasta 3 minutos). */
     private suspend fun explorar(): List<Pair<String, List<String>?>> {
         val n = eval(EXPLORAR).toIntOrNull() ?: 0
         if (n == 0) return emptyList()
+        progreso("Revisando si hay inscripciones habilitadas ($n materias)")
         val start = SystemClock.elapsedRealtime()
         var o: JSONObject? = null
         while (SystemClock.elapsedRealtime() - start < 180_000) {
@@ -426,9 +468,15 @@ class Scraper(private val ctx: Context) {
     }
     private var lastError = ""
 
-    suspend fun run(baseIn: String, user: String, pass: String, watched: List<String>): Result {
+    /**
+     * Revisa una cuenta. [propuesta]: la carrera de la cuenta. Guaraní recuerda en la sesión la propuesta elegida
+     * (y la comparte con la pestaña Guaraní): antes de leer, se elige la de la cuenta; si no se puede, no se lee
+     * nada (así nunca se mezclan las notas de dos carreras). Al terminar se deja la que estaba.
+     */
+    suspend fun run(baseIn: String, user: String, pass: String, watched: List<String>, propuesta: String = ""): Result {
         build()
         try {
+            progreso("Entrando a Guaraní")
             load(baseIn)
             if (mainError != null) return Result(State.OFFLINE, emptyList(), emptyList(), mainError ?: "")
             var home = extract()
@@ -448,6 +496,23 @@ class Scraper(private val ctx: Context) {
                 load(base); home = extract()
                 if (needsLogin(home)) return fail(State.LOGIN_FAILED, home.optString("error"))
             }
+            // Propuesta de la cuenta.
+            val original = home.optString("propSel")
+            val todas = Page.strs(home.optJSONArray("props")).map { Lector.limpio(it) }.filter { it.length > 2 }.distinct()
+            var efectiva = Lector.limpio(original)
+            var cambiada = false
+            if (propuesta.isNotBlank() && todas.size > 1) {
+                val destino = Lector.elegirPropuesta(propuesta, todas)
+                    ?: return fail(State.PROPUESTA, "No está la propuesta «$propuesta» entre las de tu usuario (${todas.joinToString(" / ")})")
+                if (!Lector.esLaElegida(original, destino)) {
+                    if (!elegirPropuesta(destino)) return fail(State.PROPUESTA, "No se pudo elegir la propuesta «$destino» en Guaraní")
+                    home = extract()
+                    if (!Lector.esLaElegida(home.optString("propSel"), destino))
+                        return fail(State.PROPUESTA, "Guaraní no cambió a la propuesta «$destino»")
+                    cambiada = true
+                }
+                efectiva = destino
+            }
             val homeUrl = clean(home.optString("url", base))
             val pages = mutableListOf(Page.fromJson(home, homeUrl))
 
@@ -462,7 +527,8 @@ class Scraper(private val ctx: Context) {
 
             val toVisit = (watched + discovered).map { clean(it) }.distinct().filterNot { sameDoc(it, homeUrl) }.take(MAX_PAGES)
             val good = mutableListOf<String>()
-            for (u in toVisit) {
+            for ((n, u) in toVisit.withIndex()) {
+                progreso("Leyendo ${n + 1} de ${toVisit.size}: ${Analyzer.nombreDePagina(u, "")}")
                 load(u)
                 if (mainError != null) continue
                 val d = extract()
@@ -484,7 +550,12 @@ class Scraper(private val ctx: Context) {
                 pages.add(page)
                 good.add(finalUrl)
             }
-            return Result(State.OK, pages, good, menu = menuOf(home), menuPublico = publico)
+            // Se deja elegida la propuesta que estaba, para no cambiarle la carrera a quien usa la pestaña Guaraní.
+            if (cambiada) runCatching {
+                load(homeUrl)
+                todas.firstOrNull { Lector.esLaElegida(original, it) }?.let { elegirPropuesta(it) }
+            }
+            return Result(State.OK, pages, good, menu = menuOf(home), menuPublico = publico, propuesta = efectiva, propuestas = todas)
         } finally {
             runCatching { wv.stopLoading(); wv.destroy() }
             CookieManager.getInstance().flush()

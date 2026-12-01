@@ -53,7 +53,44 @@ object Profiles {
 
     /** Carrera de la cuenta: la escrita en Ajustes o, si no, la propuesta que la app leyó de Guaraní. */
     fun carreraDe(c: Context, p: Profile): String =
-        p.carrera.ifBlank { Store.resumen(c, p.id).optString("propuesta") }
+        p.carrera.ifBlank { propuestaFija(c, p.id).ifBlank { Store.resumen(c, p.id).optString("propuesta") } }
+
+    /**
+     * Propuesta que sigue la cuenta. La elegida en Ajustes o, si no, la que estaba elegida en Guaraní la primera
+     * vez que se leyó: desde ahí la cuenta queda fija en esa carrera aunque se cambie en la página.
+     */
+    fun propuestaDe(c: Context, p: Profile): String {
+        val fija = propuestaFija(c, p.id)
+        if (p.carrera.isBlank()) return fija
+        // Lo escrito en Ajustes manda si es una de las propuestas del usuario; si es solo un apodo, se usa la fija.
+        val lista = propuestasDelUsuario(c, p)
+        return if (lista.isEmpty() || Lector.elegirPropuesta(p.carrera, lista) != null) p.carrera else fija
+    }
+    fun propuestaFija(c: Context, id: String): String = Store.texto(c, id, "propuesta_fija")
+
+    /** Cuentas con el mismo usuario en el mismo Guaraní (una por propuesta). */
+    fun hermanas(c: Context, p: Profile): List<Profile> {
+        val u = user(c, p.id)
+        return all(c).filter { it.id != p.id && it.host.equals(p.host, true) && u.isNotBlank() && user(c, it.id) == u }
+    }
+
+    /** Propuestas (carreras) del usuario que la app ya leyó, en esta cuenta o en sus hermanas. */
+    fun propuestasDelUsuario(c: Context, p: Profile): List<String> =
+        (listOf(p) + hermanas(c, p)).flatMap { h -> Store.resumen(c, h.id).optJSONArray("propuestas")?.let { a -> (0 until a.length()).map { a.optString(it) } } ?: emptyList() }
+            .filter { it.isNotBlank() }.distinctBy { Lector.norm(it) }
+
+    /**
+     * Si la cuenta todavía no tiene propuesta y hay otra cuenta con el mismo usuario, le toca una propuesta
+     * que no use ninguna de las otras. Así dos cuentas del mismo usuario nunca leen la misma carrera.
+     */
+    fun asignarPropuesta(c: Context, p: Profile) {
+        if (propuestaDe(c, p).isNotBlank()) return
+        val hs = hermanas(c, p); if (hs.isEmpty()) return
+        val usadas = hs.map { propuestaDe(c, it) }.filter { it.isNotBlank() }
+        if (usadas.isEmpty()) return
+        propuestasDelUsuario(c, p).firstOrNull { cand -> usadas.none { Lector.mismaPropuesta(it, cand) || Lector.norm(it) == Lector.norm(cand) } }
+            ?.let { Store.setTexto(c, p.id, "propuesta_fija", it) }
+    }
 
     fun active(c: Context): Profile? {
         val l = all(c)
@@ -83,6 +120,8 @@ object Profiles {
     }
 
     fun user(c: Context, id: String): String = Boveda.get(c, "u_$id")
+    /** ¿Tiene contraseña guardada? Sin descifrarla (para decisiones rápidas en pantalla). */
+    fun tienePass(c: Context, id: String): Boolean = get(c, id)?.savePass == true && Boveda.tiene(c, "p_$id")
     fun pass(c: Context, id: String): String {
         val prof = get(c, id) ?: return ""
         return if (prof.savePass) Boveda.get(c, "p_$id") else ""

@@ -284,6 +284,11 @@ Cada tema tiene su propio aviso, con un título que dice qué pasó. Para tener 
 - Todo aviso queda además anotado en **Novedades**, en el tablero, así que no se pierde aunque
   lo descartes.
 - El aviso llega en la revisión siguiente al cambio, no al instante.
+- **Al tocar un aviso, la app va directo a lo que dice:** una nota nueva abre el tablero en esa
+  materia (resaltada y abierta), un examen o un recordatorio abre *Próximos exámenes*, una
+  inscripción abierta abre esa inscripción en Guaraní, y un cambio en una página (por ejemplo,
+  *Inasistencias*) abre esa misma página. Si el aviso es de otra cuenta, primero cambia a esa
+  cuenta.
 
 Estos son todos los avisos:
 
@@ -431,13 +436,20 @@ Todas las pantallas dicen qué estás viendo:
 o del selector de propuesta de arriba de la página. Si preferís otro nombre (por ejemplo, uno más
 corto), escribilo en *Ajustes → Carrera o propuesta*.
 
-**Si tenés más de una propuesta con el mismo usuario** (por ejemplo, una carrera y una
-diplomatura), Guaraní muestra los datos de la que está elegida en su selector, y la app sigue esa
-misma. El tablero te avisa cuando hay más de una. Para ver la otra:
+**Si tenés más de una propuesta con el mismo usuario** (por ejemplo, una licenciatura y una
+diplomatura), **cada cuenta de la app sigue una sola**, para que las notas, los exámenes y las
+inscripciones de una no se mezclen con los de la otra:
 
-- cambiala en la pestaña Guaraní y tocá **Actualizar**; o
-- mejor, creá **dos cuentas** con el mismo usuario y escribí en cada una su carrera (ver [Varias
-  cuentas](#13-varias-cuentas)).
+- La primera vez, la cuenta queda fija en la propuesta que estaba elegida en Guaraní. Podés
+  cambiarla en *Ajustes → Carrera o propuesta*, que muestra la lista de tus propuestas.
+- Antes de cada revisión, la app elige en Guaraní la propuesta de la cuenta, y al terminar deja
+  la que estaba. Si cambiás de propuesta en la pestaña Guaraní, no pasa nada: la cuenta sigue
+  leyendo la suya.
+- En *Mis inscripciones*, que lista las filas de todas tus propuestas juntas, la app se queda
+  solo con las de la cuenta.
+- El tablero te muestra las propuestas que todavía no tienen cuenta, con un botón **+ Cuenta
+  para …** que crea la cuenta de esa carrera con el mismo usuario y la revisa en el momento.
+- La pestaña Guaraní también elige sola la propuesta de la cuenta que estás viendo.
 
 ## 12. La sesión, siempre abierta
 
@@ -487,8 +499,10 @@ Podés tener una cuenta por cada facultad o institución, o más de un usuario e
   Ajustes. El tablero, el menú y la pestaña Guaraní cambian a esa cuenta.
 - **Revisión:** la app revisa todas las cuentas, una detrás de otra, aunque no la tengas elegida.
 - **Avisos:** cada aviso dice de qué cuenta es.
-- **Dos carreras con el mismo usuario:** creá una cuenta por carrera y escribí en cada una su
-  *Carrera o propuesta* en Ajustes, así no se confunden.
+- **Dos carreras con el mismo usuario:** una cuenta por carrera. Lo más fácil es el botón
+  **+ Cuenta para …** del tablero. Si las creás a mano, la segunda cuenta toma sola la propuesta
+  que no usa la primera, y en Ajustes podés elegirla de la lista. Ver [Tu carrera y tu
+  institución](#11-tu-carrera-y-tu-institución-siempre-a-la-vista).
 - **Dos cuentas en el mismo Guaraní:** se puede. La app cierra la sesión de una antes de abrir la
   otra para no mezclar datos. En ese caso conviene guardar la contraseña de las dos.
 - **Borrar una cuenta:** en Ajustes, elegila y tocá **Borrar esta cuenta del teléfono**. Se
@@ -634,7 +648,7 @@ cómo salió. Es lo primero que conviene mirar si algo no anda.
 | Institución o facultad | Buscar tu institución en la lista. Al elegirla se completa la dirección. |
 | Dirección de SIU Guaraní | La dirección de autogestión. Se puede escribir a mano. |
 | Nombre de esta cuenta | El nombre con el que la ves en la app y en los avisos. |
-| Carrera o propuesta | Se completa sola con la que la app lee de Guaraní (debajo dice «Leída de Guaraní: …»). Escribila solo si querés verla con otro nombre, o para distinguir dos cuentas del mismo usuario. |
+| Carrera o propuesta | La propuesta que sigue esta cuenta. Se completa sola la primera vez; si tu usuario tiene varias, la flecha muestra la lista para elegir. Al cambiarla, la cuenta se vuelve a leer desde cero, sin avisos. |
 | Usuario y Contraseña | Los de Guaraní. |
 | Guardar la contraseña en este teléfono | Si está tildado, la app entra sola cuando la sesión vence. |
 | **Guardar cambios y revisar** | Guarda los cambios y hace una revisión de esa cuenta. Si la cuenta es nueva dice **Agregar cuenta y revisar**. |
@@ -679,10 +693,18 @@ Fijate que el teléfono no esté en silencio ni en *No molestar*. Después tocá
 calificaciones* en Ajustes y revisá que el canal tenga sonido y esté en importancia alta. Si
 venías de una versión anterior, la 1.4 crea ese canal nuevo, con el tono propio.
 
-**El tablero muestra otra carrera, o ninguna.**
-La app muestra la propuesta elegida en Guaraní. Si tenés varias, cambiala en la pestaña Guaraní
-y tocá *Actualizar*, o escribí la carrera en *Ajustes → Carrera o propuesta*. Ver [Tu carrera y
-tu institución, siempre a la vista](#11-tu-carrera-y-tu-institución-siempre-a-la-vista).
+**El tablero muestra otra carrera, o se mezclan notas de dos propuestas.**
+Desde la versión 1.8 cada cuenta sigue una sola propuesta. Elegí la correcta en *Ajustes →
+Carrera o propuesta* y, para la otra, tocá **+ Cuenta para …** en el tablero. Al actualizar a la
+1.8, lo que ya estaba mezclado se arma de nuevo solo en la primera revisión, sin avisos. Ver [Tu
+carrera y tu institución, siempre a la vista](#11-tu-carrera-y-tu-institución-siempre-a-la-vista).
+
+**La app se traba o tarda.**
+La 1.8 corrige dos causas: la lectura de la contraseña de versiones anteriores, que se repetía
+cada vez, y el trabajo pesado que se hacía en la pantalla durante la revisión. Mientras revisa,
+abajo del tablero aparece una franja dorada con lo que está leyendo (*«Leyendo 12 de 30:
+Historia académica»*): no está trabada, está trabajando. Si se traba de verdad, cerrala desde las
+apps recientes y volvé a abrirla.
 
 **No aparecen mis exámenes en «Próximos exámenes».**
 Aparecen los que tienen fecha en *Mis inscripciones*. Si tu institución no informa la fecha al
@@ -755,8 +777,9 @@ los datos se copian de un teléfono a otro.
   cuenta, materia por materia (hasta 150 materias por página, de a cuatro a la vez).
 - **Revisar materia por materia lleva unos segundos más:** con 40 materias, alrededor de 4
   segundos. Si una lectura falla, la app conserva lo que sabía y no avisa nada falso.
-- **Dos propuestas en el mismo usuario.** Si tu carrera y otra propuesta se eligen con un
-  selector dentro de Guaraní, la app sigue la que esté seleccionada (y el tablero te lo avisa).
+- **Dos propuestas en el mismo usuario.** Cada cuenta sigue una. Para elegir la propuesta, la
+  app usa el selector «Propuesta:» de Guaraní; si tu institución lo tuviera de otra forma y no lo
+  encuentra, no lee nada (para no mezclar) y lo dice en el estado de la cuenta.
 - **El promedio** es el que informa Guaraní cuando lo muestra; si no, la app lo calcula con tus
   notas aprobadas, sin aplazos. Puede diferir del promedio oficial de tu institución.
 - **El avance** se calcula con las actividades del plan de estudio; si tu plan cuenta créditos u
