@@ -5,6 +5,26 @@ se instala encima de la anterior y conserva cuentas, datos y ajustes.
 
 ---
 
+## Guaraní al día 2.1 — 3 de diciembre de 2026
+
+**Se actualiza sola desde el repositorio**
+- La revisión en segundo plano consulta GitHub cada 6 horas; si hay una versión nueva, la baja,
+  comprueba su SHA-256 (y Android, la firma) y la instala con el instalador de paquetes de Android
+  cuando no estás usando la app. En Android 12 o más nuevo sin tocar nada; en Android 8 a 11, con un
+  toque en la notificación. Después avisa «Guaraní al día se actualizó a la …» con las novedades.
+- Ajuste nuevo *Instalar las actualizaciones solas* (encendido de fábrica; respeta *Solo con Wi-Fi*).
+- El botón *Actualizar* también usa el instalador de paquetes (con el instalador clásico de respaldo).
+- Desde la 2.0 todavía hace falta un toque (la 2.0 no sabe instalarse sola); desde la 2.1, no.
+
+**Cambiar de carrera con un botón**
+- Barra fija arriba del Tablero, el Menú y la pestaña Guaraní con la carrera que estás viendo y el
+  botón **Cambiar**: lista con todas tus propuestas (y otras cuentas), la actual marcada; un toque
+  cambia de carrera o crea la cuenta de la que todavía no tiene.
+- Atajo **Cambiar carrera** en el ícono de la app.
+- 4 pruebas nuevas (78 en total).
+
+---
+
 ## Guaraní al día 2.0 — 1 de diciembre de 2026
 
 La primera versión que llega sola: desde la 1.9, la app avisa y se actualiza con un toque.

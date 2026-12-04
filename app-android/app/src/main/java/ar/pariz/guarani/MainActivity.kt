@@ -30,6 +30,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -92,6 +93,8 @@ class MainActivity : AppCompatActivity() {
         setupSettings()
 
         nav.setOnItemSelectedListener { show(it.itemId); true }
+        findViewById<View>(R.id.carreraBar).setOnClickListener { elegirCarrera() }
+        findViewById<View>(R.id.btnCarrera).setOnClickListener { elegirCarrera() }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when {
@@ -129,6 +132,11 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    override fun onPause() {
+        Actualizador.appVisible = false
+        super.onPause()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleIntent(intent)
@@ -136,6 +144,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        Actualizador.appVisible = true
         refreshPages()
         updateStatus()
         actualizarSiHaceFalta()
@@ -146,7 +155,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Consulta GitHub (fuera de la pantalla); con [ahora] avisa el resultado aunque no haya novedad. */
     private fun buscarVersionNueva(ahora: Boolean) {
-        if (!ahora && (!Config.buscarActualizaciones(this) || System.currentTimeMillis() - Actualizador.ultimaConsulta(this) < 12 * 60 * 60_000L)) return
+        if (!ahora && (!Config.buscarActualizaciones(this) || System.currentTimeMillis() - Actualizador.ultimaConsulta(this) < Actualizador.CADA_MS)) return
         Thread {
             val r = runCatching { Actualizador.buscar(this, ahora) }
             runOnUiThread {
@@ -175,7 +184,9 @@ class MainActivity : AppCompatActivity() {
             val r = runCatching { Actualizador.descargar(this, v) { pc -> runOnUiThread { progreso("Descargando la versión ${v.nombre}: $pc %") } } }
             runOnUiThread {
                 descargando = false; progreso("")
-                r.onSuccess { f -> runCatching { Actualizador.instalar(this, f) }.onFailure { toast("No se pudo abrir el instalador") } }
+                // Instalador de paquetes de Android (en Android 12+ sin pasos extra); si no se puede, el instalador clásico.
+                r.onSuccess { f -> runCatching { Actualizador.instalarSesion(this, f, v, false); toast("Instalando la ${v.nombre}…") }
+                    .recoverCatching { Actualizador.instalar(this, f) }.onFailure { toast("No se pudo abrir el instalador") } }
                     .onFailure { e -> toast(if (e is SecurityException) "La descarga no es el archivo original: se descartó" else "No se pudo descargar. Probá más tarde.") }
             }
         }.start()
@@ -187,6 +198,8 @@ class MainActivity : AppCompatActivity() {
             (v?.let { " · disponible: ${it.nombre}" } ?: "")
         findViewById<Button>(R.id.btnUpdNow)?.visibility = if (v != null) View.VISIBLE else View.GONE
         findViewById<Button>(R.id.btnUpdNow)?.text = v?.let { "Actualizar a la ${it.nombre}" } ?: ""
+        val est = Actualizador.estado(this)
+        findViewById<TextView>(R.id.setUpdEstado)?.apply { text = est; visibility = if (est.isBlank()) View.GONE else View.VISIBLE }
     }
 
     /** Al abrir la app, si la última lectura de Guaraní tiene más de 10 minutos, se actualiza sola. */
@@ -211,6 +224,7 @@ class MainActivity : AppCompatActivity() {
         if (i?.getStringExtra("accion") == "revisar") {
             i.removeExtra("accion"); Scheduler.checkNow(this); toast("Revisando Guaraní…"); nav.selectedItemId = R.id.nav_dash
         }
+        if (i?.getStringExtra("accion") == "carrera") { i.removeExtra("accion"); elegirCarrera() }
         if (!Seguridad.esPropio(this, i)) { irAPestaña(i?.getStringExtra("tab")); return }
         i?.getStringExtra("pid")?.let { if (Profiles.get(this, it) != null) switchTo(it) }
         // Botones de las notificaciones: «Compartir» y «Agendar».
@@ -268,6 +282,7 @@ class MainActivity : AppCompatActivity() {
         if (id == R.id.nav_web) ensureGuaraniLoaded()
         if (id == R.id.nav_set) loadSettingsFields()
         refreshPages()
+        barraCarrera()
     }
 
     /** Cambia la cuenta activa (tablero, menú y pestaña Guaraní). */
@@ -277,12 +292,15 @@ class MainActivity : AppCompatActivity() {
         Widget.actualizar(this)
         editingId = pid
         gLoadedFor = null
+        ultimaAlineacion = 0L
+        Profiles.get(this, pid)?.let { toast("Carrera: " + Profiles.carreraDe(this, it).ifBlank { it.nombre }) }
         if (webPane.visibility == View.VISIBLE) ensureGuaraniLoaded()
         refreshPages()
         updateStatus()
     }
 
     private fun refreshPages() {
+        barraCarrera()
         if (::dashWeb.isInitialized) dashWeb.evaluateJavascript("window.dash && dash.refresh()", null)
         if (::menuWeb.isInitialized) menuWeb.evaluateJavascript("window.dash && dash.refresh()", null)
     }
@@ -334,10 +352,8 @@ class MainActivity : AppCompatActivity() {
             val seguidas = (listOf(p) + Profiles.hermanas(this@MainActivity, p)).map { Profiles.propuestaDe(this@MainActivity, it) }.filter { it.isNotBlank() }
             val sinCuenta = if (seguidas.isEmpty()) emptyList() else props.filter { pr -> seguidas.none { Lector.norm(it) == Lector.norm(pr) || Lector.mismaPropuesta(it, pr) } }
             // Todas las propuestas del usuario, cada una con su cuenta si ya tiene (para pasar de una a otra con un toque).
-            val hermanas = listOf(p) + Profiles.hermanas(this@MainActivity, p)
             val lista = JSONArray()
-            props.forEach { pr ->
-                val cuenta = hermanas.firstOrNull { h -> Profiles.propuestaDe(this@MainActivity, h).let { it.isNotBlank() && (Lector.norm(it) == Lector.norm(pr) || Lector.mismaPropuesta(it, pr) || Lector.esLaElegida(it, pr)) } }
+            propuestasConCuenta(p).forEach { (pr, cuenta) ->
                 lista.put(JSONObject().put("nombre", pr).put("id", cuenta?.id ?: "").put("actual", cuenta?.id == p.id))
             }
             return p.json().put("carrera", Profiles.carreraDe(this@MainActivity, p)).put("carrera_manual", p.carrera.isNotBlank())
@@ -354,6 +370,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun actualizacion(): String = Actualizador.disponible(this@MainActivity)?.json()
             ?.put("instalada", Actualizador.nombreInstalado(this@MainActivity))?.toString() ?: "{}"
         @JavascriptInterface fun actualizar() { runOnUiThread { actualizarApp() } }
+        @JavascriptInterface fun elegirCarrera() { runOnUiThread { this@MainActivity.elegirCarrera() } }
         @JavascriptInterface fun openSection(url: String, seccion: String) { runOnUiThread { abrirSeccion(url, seccion) } }
         /** Recordatorio propio: abre el calendario con el título listo para elegir fecha. */
         @JavascriptInterface fun reminder(materia: String) {
@@ -406,6 +423,64 @@ class MainActivity : AppCompatActivity() {
         view.evaluateJavascript(Scraper.ALINEAR_PROPUESTA.replace("OBJETIVO", JSONObject.quote(objetivo))) { r ->
             if (r?.contains("ok") == true) { ultimaAlineacion = System.currentTimeMillis(); toast("Propuesta: $objetivo") }
         }
+    }
+
+    // ---------------- Cambiar de carrera ----------------
+
+    /** Las propuestas del usuario, cada una con su cuenta (o null si todavía no tiene). */
+    private fun propuestasConCuenta(p: Profile): List<Pair<String, Profile?>> {
+        val hermanas = listOf(p) + Profiles.hermanas(this, p)
+        return Profiles.propuestasDelUsuario(this, p).map { pr ->
+            pr to hermanas.firstOrNull { h -> Profiles.propuestaDe(this, h).let { it.isNotBlank() && (Lector.norm(it) == Lector.norm(pr) || Lector.mismaPropuesta(it, pr) || Lector.esLaElegida(it, pr)) } }
+        }
+    }
+
+    private data class OpcionCarrera(val texto: String, val cuenta: Profile?, val propuesta: String?, val actual: Boolean)
+
+    /** Todo lo que se puede elegir: las propuestas de esta cuenta (con o sin cuenta) y las otras cuentas. */
+    private fun opcionesCarrera(): List<OpcionCarrera> {
+        val p = cur() ?: return emptyList()
+        val ops = mutableListOf<OpcionCarrera>()
+        propuestasConCuenta(p).forEach { (pr, c) ->
+            ops += OpcionCarrera(if (c == null) "$pr  (+ crear cuenta)" else pr, c, if (c == null) pr else null, c?.id == p.id)
+        }
+        if (ops.none { it.actual }) ops.add(0, OpcionCarrera(Profiles.carreraDe(this, p).ifBlank { p.nombre }, p, null, true))
+        val vistas = ops.mapNotNull { it.cuenta?.id }.toSet()
+        Profiles.all(this).filter { it.id !in vistas }.forEach { o ->
+            val nombre = Profiles.carreraDe(this, o).ifBlank { o.nombre }
+            ops += OpcionCarrera(if (o.institucion.isNotBlank() && o.institucion != p.institucion) "$nombre · ${o.institucion}" else nombre, o, null, false)
+        }
+        return ops
+    }
+
+    /** Barra de arriba: la carrera que se ve y el botón «Cambiar» (si hay más de una para elegir). */
+    private fun barraCarrera() {
+        val bar = findViewById<View>(R.id.carreraBar) ?: return
+        val p = cur()
+        val ops = if (p == null) emptyList() else opcionesCarrera()
+        val enAjustes = ::setPane.isInitialized && setPane.visibility == View.VISIBLE
+        bar.visibility = if (p != null && ops.size >= 2 && !enAjustes) View.VISIBLE else View.GONE
+        if (p != null) findViewById<TextView>(R.id.carreraNombre).text = ops.firstOrNull { it.actual }?.texto ?: p.nombre
+    }
+
+    /** Lista para pasar de una carrera a otra con un toque (o crear la cuenta de una que todavía no tiene). */
+    private fun elegirCarrera() {
+        val ops = opcionesCarrera()
+        if (ops.isEmpty()) { toast("Primero agregá tu cuenta de Guaraní"); nav.selectedItemId = R.id.nav_set; return }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Cambiar de carrera")
+            .setSingleChoiceItems(ops.map { it.texto }.toTypedArray(), ops.indexOfFirst { it.actual }) { d, n ->
+                d.dismiss()
+                val o = ops[n]
+                when {
+                    o.actual -> {}
+                    o.cuenta != null -> switchTo(o.cuenta.id)
+                    o.propuesta != null -> crearCuentaPara(o.propuesta)
+                }
+            }
+            .setNeutralButton("Agregar otra cuenta") { _, _ -> editingId = null; nav.selectedItemId = R.id.nav_set; loadSettingsFields() }
+            .setNegativeButton("Cancelar", null)
+            .show()
     }
 
     /** Nueva cuenta con el mismo usuario y Guaraní, fija en otra propuesta (así cada carrera tiene sus notas). */
@@ -775,7 +850,11 @@ class MainActivity : AppCompatActivity() {
             override fun onItemSelected(p: AdapterView<*>?, v: View?, pos: Int, id: Long) { if (!llenandoAjustes) guardarGenerales(false) }
             override fun onNothingSelected(p: AdapterView<*>?) {}
         }
-        findViewById<MaterialSwitch>(R.id.setAutoUpd).setOnCheckedChangeListener { _, v -> if (!llenandoAjustes) Config.setBuscarActualizaciones(this, v) }
+        findViewById<MaterialSwitch>(R.id.setAutoUpd).setOnCheckedChangeListener { _, v ->
+            if (!llenandoAjustes) Config.setBuscarActualizaciones(this, v)
+            findViewById<MaterialSwitch>(R.id.setAutoInstall).isEnabled = v
+        }
+        findViewById<MaterialSwitch>(R.id.setAutoInstall).setOnCheckedChangeListener { _, v -> if (!llenandoAjustes) Config.setActualizarSolo(this, v) }
         findViewById<Button>(R.id.btnUpdCheck).setOnClickListener { toast("Buscando…"); buscarVersionNueva(ahora = true) }
         findViewById<Button>(R.id.btnUpdNow).setOnClickListener { nav.selectedItemId = R.id.nav_dash; actualizarApp() }
         findViewById<MaterialSwitch>(R.id.setNoche).setOnCheckedChangeListener { _, v -> if (!llenandoAjustes) Config.setSilencioNoche(this, v) }
@@ -920,6 +999,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialSwitch>(R.id.setFixed).isChecked = Config.fixed(this)
         findViewById<MaterialSwitch>(R.id.setNoche).isChecked = Config.silencioNoche(this)
         findViewById<MaterialSwitch>(R.id.setAutoUpd).isChecked = Config.buscarActualizaciones(this)
+        findViewById<MaterialSwitch>(R.id.setAutoInstall).isChecked = Config.actualizarSoloGuardado(this)
+        findViewById<MaterialSwitch>(R.id.setAutoInstall).isEnabled = Config.buscarActualizaciones(this)
         mostrarVersion()
         findViewById<Spinner>(R.id.setTema).setSelection(Config.tema(this), false)
         ultimoGeneral = "${Config.interval(this)}|${Config.notifyAll(this)}|${Config.wifiOnly(this)}|${Config.keepAlive(this)}|${Config.fixed(this)}"

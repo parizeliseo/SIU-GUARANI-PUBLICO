@@ -5,6 +5,8 @@
     <string name="atajo_revisar_largo">Revisar Guaraní ahora</string>
     <string name="atajo_tablero">Tablero</string>
     <string name="atajo_tablero_largo">Mis notas y exámenes</string>
+    <string name="atajo_carrera">Cambiar carrera</string>
+    <string name="atajo_carrera_largo">Cambiar de carrera</string>
     <string name="atajo_guarani">Guaraní</string>
     <string name="atajo_guarani_largo">Abrir SIU Guaraní</string>
 </resources>

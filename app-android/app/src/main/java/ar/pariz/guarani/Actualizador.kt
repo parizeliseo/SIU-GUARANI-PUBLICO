@@ -1,7 +1,12 @@
 package ar.pariz.guarani
 
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInstaller
+import android.content.pm.PackageManager
+import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -20,12 +25,22 @@ import java.security.MessageDigest
  * suma SHA-256 y las novedades. La app lo consulta (como mucho dos veces por día), avisa si hay una versión nueva y,
  * si el usuario quiere, la baja, comprueba que la suma coincida y abre el instalador de Android. Android además solo
  * instala la actualización si está firmada con la misma clave que la versión instalada.
+ *
+ * Desde la 2.1 la actualización es automática: la revisión en segundo plano baja la versión nueva y la instala con
+ * el instalador de paquetes de Android. En Android 12 o más nuevo no hace falta tocar nada (la app se actualiza a sí
+ * misma); en Android 8 a 11, Android pide confirmar con un toque y la app lo avisa con una notificación.
  */
 object Actualizador {
     const val REPO = "parizeliseo/SIU-GUARANI-PUBLICO"
     const val URL_VERSION = "https://raw.githubusercontent.com/$REPO/main/publicado/version.json"
     const val URL_PAGINA = "https://github.com/$REPO"
-    private const val CADA_MS = 12 * 60 * 60_000L
+    /** Cada cuánto se consulta GitHub (como mucho). */
+    const val CADA_MS = 6 * 60 * 60_000L
+    /** Un intento automático por versión cada este tiempo (si falló, se reintenta después). */
+    private const val REINTENTO_MS = 6 * 60 * 60_000L
+    const val ACCION_ESTADO = "ar.pariz.guarani.ESTADO_INSTALACION"
+    /** La pantalla de la app está a la vista: no se instala solo (se cerraría en la cara del usuario). */
+    @Volatile var appVisible = false
     private const val MAX_BYTES = 60L * 1024 * 1024
     private const val PREFS = "actualizacion"
 
@@ -129,6 +144,69 @@ object Actualizador {
         if (suma != v.sha256) { f.delete(); throw SecurityException("La suma SHA-256 no coincide: el archivo no es el original") }
         if (leidos == 0L) { f.delete(); throw IllegalStateException("Descarga vacía") }
         return f
+    }
+
+    /** Cómo se instala (en las pruebas se reemplaza). */
+    @Volatile internal var instalarCon: (Context, File, Version, Boolean) -> Unit = { c, f, v, auto -> instalarSesion(c, f, v, auto) }
+
+    /**
+     * Actualización automática (desde la revisión en segundo plano): si hay una versión nueva, la baja, comprueba su
+     * SHA-256 y la instala. No lo hace con la app a la vista, ni con datos móviles si el usuario eligió «Solo con
+     * Wi-Fi», ni más de una vez cada 6 horas por versión. Devuelve true si empezó una instalación.
+     */
+    fun autoActualizar(c: Context): Boolean {
+        if (!Config.actualizarSolo(c) || appVisible) return false
+        val v = disponible(c) ?: return false
+        if (Config.wifiOnly(c) && runCatching { c.getSystemService(ConnectivityManager::class.java).isActiveNetworkMetered }.getOrDefault(true)) return false
+        val pr = p(c)
+        if (pr.getLong("auto_code", 0L) == v.code && System.currentTimeMillis() - pr.getLong("auto_ms", 0L) < REINTENTO_MS) return false
+        pr.edit().putLong("auto_code", v.code).putLong("auto_ms", System.currentTimeMillis()).apply()
+        val f = descargar(c, v)
+        instalarCon(c, f, v, true)
+        return true
+    }
+
+    /**
+     * Instala con el instalador de paquetes de Android. En Android 12+ pide no molestar al usuario: como la app se
+     * actualiza a sí misma, Android lo permite sin confirmación. Si igual hace falta un toque, el resultado llega a
+     * [InstalacionReceiver], que abre la confirmación o deja una notificación.
+     */
+    fun instalarSesion(c: Context, f: File, v: Version, auto: Boolean) {
+        val pi = c.packageManager.packageInstaller
+        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
+            setAppPackageName(c.packageName)
+            setSize(f.length())
+            setInstallReason(PackageManager.INSTALL_REASON_USER)
+            if (Build.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+        }
+        val id = pi.createSession(params)
+        try {
+            pi.openSession(id).use { s ->
+                s.openWrite("base.apk", 0, f.length()).use { out -> f.inputStream().use { it.copyTo(out) }; s.fsync(out) }
+                val i = Intent(c, InstalacionReceiver::class.java).setAction(ACCION_ESTADO).setPackage(c.packageName)
+                    .putExtra("auto", auto).putExtra("version", v.nombre)
+                val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
+                s.commit(PendingIntent.getBroadcast(c, id, i, flags).intentSender)
+            }
+            p(c).edit().putString("estado", "Instalando la ${v.nombre}…").apply()
+        } catch (e: Throwable) {
+            runCatching { pi.abandonSession(id) }
+            throw e
+        }
+    }
+
+    fun estado(c: Context): String = p(c).getString("estado", "").orEmpty()
+    internal fun setEstado(c: Context, t: String) { p(c).edit().putString("estado", t).apply() }
+
+    /** Después de actualizarse (Android avisa con MY_PACKAGE_REPLACED): una notificación con las novedades. */
+    fun alActualizarse(c: Context) {
+        val instalada = codigoInstalado(c)
+        val pr = p(c)
+        if (pr.getLong("festejada", 0L) == instalada) return
+        pr.edit().putLong("festejada", instalada).putString("estado", "").apply()
+        val v = pr.getString("ultima", null)?.let { parse(it) }?.takeIf { it.code == instalada }
+        Notifier.notify(c, Notifier.CH_APP, "Guaraní al día se actualizó a la ${nombreInstalado(c)}",
+            v?.novedades?.firstOrNull() ?: "Ya tenés la versión nueva.", v?.novedades?.take(5).orEmpty(), tab = "dash")
     }
 
     /** ¿Android deja que esta app abra el instalador? (Ajuste «Instalar apps desconocidas».) */

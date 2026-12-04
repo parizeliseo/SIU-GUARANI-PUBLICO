@@ -21,6 +21,10 @@ object Config {
     /** Buscar solo si hay una versión nueva de la app (en el repositorio de GitHub). */
     fun buscarActualizaciones(c: Context): Boolean = p(c).getBoolean("upd", true)
     fun setBuscarActualizaciones(c: Context, v: Boolean) { p(c).edit().putBoolean("upd", v).apply() }
+    /** Bajar e instalar sola la versión nueva (si además se buscan versiones nuevas). */
+    fun actualizarSolo(c: Context): Boolean = buscarActualizaciones(c) && p(c).getBoolean("upd_auto", true)
+    fun actualizarSoloGuardado(c: Context): Boolean = p(c).getBoolean("upd_auto", true)
+    fun setActualizarSolo(c: Context, v: Boolean) { p(c).edit().putBoolean("upd_auto", v).apply() }
 
     /** Silencio de noche: los avisos llegan igual, pero sin sonido ni vibración entre las 23 y las 7. */
     fun silencioNoche(c: Context): Boolean = p(c).getBoolean("noche", false)

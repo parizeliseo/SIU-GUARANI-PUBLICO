@@ -389,7 +389,7 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
       pcs.forEach(function(p){ var b=el('button','hprop'+(p.actual?' on':''),(p.actual?'✔ ':(p.id?'':'+ '))+p.nombre);
         b.title=p.actual?'Es la que estás viendo':(p.id?'Ver esta propuesta':'Crear la cuenta de esta propuesta');
         b.onclick=function(){ if(p.actual) return; if(p.id) A('setActive',p.id); else A('cuentaPara',p.nombre); }; multi.appendChild(b); });
-      multi.appendChild(el('div','hprops-n','Cada propuesta tiene su cuenta, con sus notas y avisos por separado. «+» la crea con tu mismo usuario.'));
+      multi.appendChild(el('div','hprops-n','Cada propuesta tiene su cuenta, con sus notas y avisos por separado. «+» la crea con tu mismo usuario. También podés cambiar con el botón «Cambiar» de arriba.'));
     }
     var venc=r.sesion==='vencida'; var chip=$('estado');
     chip.className='chip'+(venc?' bad':(r.ultima_ok_ms?'':' wait'));

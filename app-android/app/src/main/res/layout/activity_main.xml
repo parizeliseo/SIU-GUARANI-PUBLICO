@@ -4,6 +4,28 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:id="@+id/root" android:orientation="vertical">
 
+    <!-- Carrera que se está viendo, con el botón para cambiarla (solo si hay más de una). -->
+    <LinearLayout android:id="@+id/carreraBar" android:layout_width="match_parent" android:layout_height="46dp"
+        android:orientation="horizontal" android:gravity="center_vertical" android:background="@color/brand_dark"
+        android:paddingStart="14dp" android:paddingEnd="6dp" android:visibility="gone"
+        android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground"
+        android:contentDescription="Cambiar de carrera">
+        <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_school"
+            android:importantForAccessibility="no" app:tint="@color/gold"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical" android:layout_marginStart="10dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="CARRERA"
+                android:textColor="#A9C9BC" android:textSize="11sp" android:letterSpacing="0.08" android:textStyle="bold"/>
+            <TextView android:id="@+id/carreraNombre" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:singleLine="true" android:ellipsize="end"/>
+        </LinearLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnCarrera"
+            style="@style/Widget.Material3.Button.TonalButton" android:layout_width="wrap_content" android:layout_height="40dp"
+            android:minWidth="0dp" android:paddingStart="12dp" android:paddingEnd="12dp" android:insetTop="0dp" android:insetBottom="0dp"
+            android:text="Cambiar" android:textSize="13sp" app:icon="@drawable/ic_sync" app:iconSize="16dp"
+            app:backgroundTint="@color/gold" android:textColor="#2A2100" app:iconTint="#2A2100"/>
+    </LinearLayout>
+
     <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
 
         <androidx.swiperefreshlayout.widget.SwipeRefreshLayout

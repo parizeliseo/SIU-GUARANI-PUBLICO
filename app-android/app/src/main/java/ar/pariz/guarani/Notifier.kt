@@ -74,6 +74,19 @@ object Notifier {
         })
     }
 
+    /** Android pide confirmar la actualización: la notificación abre directamente esa confirmación. */
+    fun notificarConfirmacion(c: Context, version: String, confirmar: Intent) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        val id = siguienteId(c)
+        val pi = PendingIntent.getActivity(c, id * 4, confirmar, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val b = NotificationCompat.Builder(c, CH_APP).setSmallIcon(R.drawable.ic_notif).setColor(0xFF1F5C4A.toInt())
+            .setContentTitle("Guaraní al día $version ya está descargada")
+            .setContentText("Tocá para terminar de instalarla.")
+            .setAutoCancel(true).setContentIntent(pi).setGroup(GROUP)
+        runCatching { NotificationManagerCompat.from(c).notify(id, b.build()) }
+    }
+
     /** Número de aviso único y creciente (se guarda, así no se repite aunque se cierre la app). */
     @Synchronized
     private fun siguienteId(c: Context): Int {

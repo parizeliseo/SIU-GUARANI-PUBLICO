@@ -461,6 +461,13 @@ inscripciones de una no se mezclen con los de la otra:
   leyendo la suya.
 - En *Mis inscripciones*, que lista las filas de todas tus propuestas juntas, la app se queda
   solo con las de la cuenta.
+- **Botón «Cambiar» (arriba de todo).** Si tenés más de una carrera, arriba del Tablero, del Menú
+  y de la pestaña Guaraní hay una barra verde oscuro que dice **CARRERA** y el nombre de la que
+  estás viendo, con el botón dorado **Cambiar**. Tocalo (o tocá la barra) y elegí otra de la
+  lista: la app pasa a esa carrera con sus notas, su menú y su página de Guaraní. Las que dicen
+  *(+ crear cuenta)* todavía no tienen cuenta: al elegirlas, la app la crea con tu mismo usuario.
+  Abajo, *Agregar otra cuenta* sirve para una carrera de otra institución. También está el atajo
+  **Cambiar carrera** al mantener apretado el ícono de la app.
 - En el encabezado del tablero están **todas tus propuestas**, como en el selector de Guaraní
   (por ejemplo, la Licenciatura, dos Diplomaturas y el Curso de nivelación). La que estás viendo
   tiene ✔; tocá otra para pasar a su cuenta. Las que tienen **+** todavía no tienen cuenta: al
@@ -806,8 +813,21 @@ los datos se copian de un teléfono a otro.
 
 ## 19. Actualizar y desinstalar
 
-**Actualizar (desde la 1.9, la app lo hace sola).** Dos veces por día la app consulta si hay una
-versión nueva en su repositorio de GitHub. Cuando hay una:
+**Desde la 2.1, la app se actualiza sola.** Cada 6 horas consulta su repositorio de GitHub. Si hay
+una versión nueva, en la próxima revisión en segundo plano la baja, **comprueba que sea el archivo
+original** (suma SHA-256 publicada en el repositorio y la misma firma de siempre) y la instala
+cuando no estás usando la app:
+
+- **Android 12 o más nuevo:** no tenés que tocar nada. Al terminar llega el aviso **«Guaraní al día
+  se actualizó a la …»** con las novedades.
+- **Android 8 a 11:** Android no deja instalar sin preguntar, así que llega el aviso **«… ya está
+  descargada»**: tocalo y confirmá con *Actualizar*.
+
+Se apaga en *Ajustes → Actualizaciones → Instalar las actualizaciones solas* (y respeta *Solo con
+Wi-Fi*). Ahí también se ve el estado de la última instalación.
+
+**A mano (y de la 1.9/2.0 a la 2.1).** Las versiones 1.9 y 2.0 todavía no saben instalarse solas:
+avisan y se actualizan con un toque. Cuando hay una versión nueva:
 
 1. Llega el aviso **«Nueva versión de Guaraní al día: …»** y en el tablero aparece un recuadro con
    las novedades.
@@ -819,8 +839,8 @@ versión nueva en su repositorio de GitHub. Cuando hay una:
 
 No hace falta desinstalar: se conservan tus cuentas, tus datos y tus ajustes. Android además solo
 acepta la actualización si está firmada con la misma clave que la versión que tenés. En *Ajustes →
-Actualizaciones* podés ver tu versión, buscar una nueva en el momento o apagar la búsqueda
-automática.
+Actualizaciones* podés ver tu versión, buscar una nueva en el momento o apagar la búsqueda y la
+instalación automáticas.
 
 **Desde una versión anterior a la 1.9**, o si preferís hacerlo a mano: descargá el `.apk` nuevo
 desde la carpeta *publicado* de GitHub e instalalo encima. Las novedades de cada versión están en

@@ -1,13 +1,13 @@
 {
- "versionCode": 15,
- "versionName": "2.0",
- "apk": "https://raw.githubusercontent.com/parizeliseo/SIU-GUARANI-PUBLICO/main/publicado/Guarani-al-dia-2.0.apk",
- "sha256": "cdd7925c6db6644fa6b2ce7bd52242ed7bded6d569c594b2f2995080f5d2f631",
- "tamano": 7270845,
- "fecha": "2026-12-01",
+ "versionCode": 16,
+ "versionName": "2.1",
+ "apk": "https://raw.githubusercontent.com/parizeliseo/SIU-GUARANI-PUBLICO/main/publicado/Guarani-al-dia-2.1.apk",
+ "sha256": "4d057e63ba3e485655a15e239da31f7da6482e8b9adcf08519c3d753545a48a6",
+ "tamano": 7278937,
+ "fecha": "2026-12-04",
  "novedades": [
-  "Historia académica con los mismos filtros que Guaraní",
-  "Todas tus propuestas a un toque, cada una con sus notas por separado",
-  "Las secciones de cada página en el Menú (Mis datos personales, Historia…)"
+  "Se actualiza sola desde el repositorio (en Android 12+ sin tocar nada)",
+  "Botón «Cambiar» arriba de todo para pasar de una carrera a otra",
+  "Atajo «Cambiar carrera» en el ícono de la app"
  ]
 }

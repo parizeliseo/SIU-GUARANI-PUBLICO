@@ -35,7 +35,56 @@ class ActualizadorTest {
         shadowOf(c as Application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
         Notifier.createChannels(c)
     }
-    @After fun fin() { Actualizador.bajarTexto = original; Actualizador.bajarArchivo = originalArchivo }
+    private val originalInstalar = Actualizador.instalarCon
+    @After fun fin() {
+        Actualizador.bajarTexto = original; Actualizador.bajarArchivo = originalArchivo; Actualizador.instalarCon = originalInstalar
+        Actualizador.appVisible = false
+    }
+
+    @Test fun seInstalaSolaEnSegundoPlanoUnaVezPorVersion() {
+        Actualizador.bajarTexto = { json(9999) }
+        Actualizador.bajarArchivo = { contenido.inputStream() to contenido.size.toLong() }
+        val instaladas = mutableListOf<String>()
+        Actualizador.instalarCon = { _, f, v, auto -> assertTrue(auto); assertTrue(f.exists()); instaladas += v.nombre }
+        Actualizador.buscar(c, ahora = true)
+        // Con la app a la vista no se instala (se cerraría mientras la usás).
+        Actualizador.appVisible = true
+        assertFalse(Actualizador.autoActualizar(c))
+        Actualizador.appVisible = false
+        assertTrue(Actualizador.autoActualizar(c))
+        assertEquals(listOf("9.9"), instaladas)
+        // No insiste enseguida con la misma versión.
+        assertFalse(Actualizador.autoActualizar(c))
+        assertEquals(1, instaladas.size)
+    }
+
+    @Test fun noSeInstalaSolaSiElUsuarioLoDesactiva() {
+        Actualizador.bajarTexto = { json(9999) }
+        var llamadas = 0
+        Actualizador.bajarArchivo = { llamadas++; contenido.inputStream() to contenido.size.toLong() }
+        Actualizador.instalarCon = { _, _, _, _ -> fail("no debía instalar") }
+        Actualizador.buscar(c, ahora = true)
+        Config.setActualizarSolo(c, false)
+        assertFalse(Actualizador.autoActualizar(c))
+        Config.setActualizarSolo(c, true); Config.setBuscarActualizaciones(c, false)
+        assertFalse(Actualizador.autoActualizar(c))
+        Config.setBuscarActualizaciones(c, true)
+        assertEquals(0, llamadas)
+    }
+
+    @Test fun noInstalaUnArchivoAdulterado() {
+        Actualizador.bajarTexto = { json(9999) }
+        Actualizador.bajarArchivo = { "otra cosa".toByteArray().inputStream() to 9L }
+        Actualizador.instalarCon = { _, _, _, _ -> fail("no debía instalar") }
+        Actualizador.buscar(c, ahora = true)
+        assertThrows(SecurityException::class.java) { Actualizador.autoActualizar(c) }
+    }
+
+    @Test fun despuesDeActualizarseAvisaUnaSolaVez() {
+        Actualizador.alActualizarse(c); Actualizador.alActualizarse(c)
+        val n = shadowOf(nm).allNotifications.single()
+        assertTrue(n.extras.getCharSequence(Notification.EXTRA_TITLE).toString().startsWith("Guaraní al día se actualizó"))
+    }
 
     @Test fun soloDelRepositorioYPorHttps() {
         assertTrue(Actualizador.apkPermitida(APK))
