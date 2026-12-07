@@ -40,7 +40,7 @@ class NovedadesTest {
     private fun datosDeEjemplo() {
         Store.putResumen(c, prof.id, JSONObject().put("promedio", 8.25).put("avance_pct", 37.5).put("ultima_revision", "2026-11-27T23:10:00-03:00"))
         Store.put(c, prof.id, "materias", JSONArray()
-            .put(JSONObject().put("codigo", "GSTI-106").put("materia", "Instrumentos y Mediciones").put("cat", "aprobada").put("estado", "Aprobada").put("nota", 9).put("fecha", "2026-07-10"))
+            .put(JSONObject().put("codigo", "GSTI-106").put("materia", "Instrumentos y Mediciones").put("cat", "aprobada").put("estado", "Aprobada").put("nota", 9).put("fecha", "2026-07-10").put("anio", "1").put("periodo", "2.º cuatrimestre"))
             .put(JSONObject().put("codigo", "GSTI-101").put("materia", "Matemática; parte \"A\"").put("cat", "promocionada").put("estado", "Promocionada").put("nota", 7.5).put("fecha", "2026-06-02"))
             .put(JSONObject().put("codigo", "GSTI-110").put("materia", "Base de Datos").put("cat", "en_curso").put("estado", "En curso").put("nota", JSONObject.NULL)))
         Store.put(c, prof.id, "calendario", JSONArray()
@@ -79,10 +79,10 @@ class NovedadesTest {
         val csv = Compartir.csv("IUGNA", "Licenciatura", Store.arr(c, prof.id, "materias"))
         assertTrue(csv.startsWith("﻿"))
         val l = csv.removePrefix("﻿").split("\r\n")
-        assertEquals("Código;Materia;Estado;Nota;Fecha;Detalle", l[3])
-        assertEquals("GSTI-106;Instrumentos y Mediciones;Aprobada;9;10/07/2026;", l[4])
-        assertEquals("GSTI-101;\"Matemática; parte \"\"A\"\"\";Promocionada;7,5;02/06/2026;", l[5])
-        assertEquals("GSTI-110;Base de Datos;En curso;;;", l[6])
+        assertEquals("Código;Materia;Año;Período;Estado;Nota;Fecha;Detalle", l[3])
+        assertEquals("GSTI-106;Instrumentos y Mediciones;1.er año;2.º cuatrimestre;Aprobada;9;10/07/2026;", l[4])
+        assertEquals("GSTI-101;\"Matemática; parte \"\"A\"\"\";;;Promocionada;7,5;02/06/2026;", l[5])
+        assertEquals("GSTI-110;Base de Datos;;;En curso;;;", l[6])
     }
 
     @Test fun silencioDeNoche() {

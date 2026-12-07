@@ -1,0 +1,104 @@
+{
+ "url": "https://guarani.ejemplo.edu.ar/autogestion/plan_agrupado",
+ "title": "SIU Guaraní - Plan de estudios",
+ "subs": [],
+ "login": false,
+ "sso": "",
+ "captcha": false,
+ "error": "",
+ "text": "Plan de estudios\nPropuesta: Licenciatura de ejemplo - Ciclo de Complementación Curricular · Plan: Plan 2024\nCiclo de Complementación Curricular\nPrimer año\n1er Cuatrimestre\nActividad\tCréditos\tNota\tOrigen\nEstadística y Probabilidad (EJ-101)\t4\t8 (Aprobado)\tExamen\nElectromagnetismo (EJ-102)\t4\t7 (Promocionado)\tPromoción\n2do Cuatrimestre\nActividad\tCréditos\tNota\tOrigen\nBase de Datos (EJ-103)\t4\t\tEn curso\nInstrumentos y Mediciones (EJ-104)\t4\t\tEn curso\nSegundo año\nActividad\tCréditos\tNota\tOrigen\nPrimer semestre\nSeguridad Informática (EJ-201)\t6\t\t\nAnual\nTrabajo Integrador Final (EJ-202)\t10\t\t",
+ "full": "Plan de estudios\nPlan de estudios\nPropuesta: Licenciatura de ejemplo - Ciclo de Complementación Curricular · Plan: Plan 2024\nCiclo de Complementación Curricular\nPrimer año\n1er Cuatrimestre\nActividad\tCréditos\tNota\tOrigen\nEstadística y Probabilidad (EJ-101)\t4\t8 (Aprobado)\tExamen\nElectromagnetismo (EJ-102)\t4\t7 (Promocionado)\tPromoción\n2do Cuatrimestre\nActividad\tCréditos\tNota\tOrigen\nBase de Datos (EJ-103)\t4\t\tEn curso\nInstrumentos y Mediciones (EJ-104)\t4\t\tEn curso\nSegundo año\nActividad\tCréditos\tNota\tOrigen\nPrimer semestre\nSeguridad Informática (EJ-201)\t6\t\t\nAnual\nTrabajo Integrador Final (EJ-202)\t10\t\t",
+ "links": [],
+ "menu": [
+  [
+   "Plan de estudios",
+   "https://guarani.ejemplo.edu.ar/autogestion/plan_agrupado",
+   ""
+  ]
+ ],
+ "tables": [
+  {
+   "sec": "1er Cuatrimestre",
+   "head": [
+    "Actividad",
+    "Créditos",
+    "Nota",
+    "Origen"
+   ],
+   "rows": [
+    [
+     "Estadística y Probabilidad (EJ-101)",
+     "4",
+     "8 (Aprobado)",
+     "Examen"
+    ],
+    [
+     "Electromagnetismo (EJ-102)",
+     "4",
+     "7 (Promocionado)",
+     "Promoción"
+    ]
+   ],
+   "grp": "Ciclo de Complementación Curricular · Primer año · 1er Cuatrimestre"
+  },
+  {
+   "sec": "2do Cuatrimestre",
+   "head": [
+    "Actividad",
+    "Créditos",
+    "Nota",
+    "Origen"
+   ],
+   "rows": [
+    [
+     "Base de Datos (EJ-103)",
+     "4",
+     "",
+     "En curso"
+    ],
+    [
+     "Instrumentos y Mediciones (EJ-104)",
+     "4",
+     "",
+     "En curso"
+    ]
+   ],
+   "grp": "Ciclo de Complementación Curricular · Primer año · 2do Cuatrimestre"
+  },
+  {
+   "sec": "Segundo año",
+   "head": [
+    "Actividad",
+    "Créditos",
+    "Nota",
+    "Origen"
+   ],
+   "rows": [
+    [
+     "Primer semestre"
+    ],
+    [
+     "Seguridad Informática (EJ-201)",
+     "6",
+     "",
+     ""
+    ],
+    [
+     "Anual"
+    ],
+    [
+     "Trabajo Integrador Final (EJ-202)",
+     "10",
+     "",
+     ""
+    ]
+   ],
+   "grp": "Ciclo de Complementación Curricular · Segundo año"
+  }
+ ],
+ "propSel": "",
+ "props": [
+  "Plan de estudios"
+ ],
+ "docs": []
+}

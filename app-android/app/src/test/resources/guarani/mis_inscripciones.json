@@ -98,7 +98,8 @@
      "Aceptada",
      "Generar"
     ]
-   ]
+   ],
+   "grp": ""
   },
   {
    "sec": "Exámenes - Turnos de exámenes vigentes",
@@ -159,7 +160,8 @@
      "Baja",
      "Generar"
     ]
-   ]
+   ],
+   "grp": ""
   }
  ],
  "propSel": "Licenciatura en Sistemas de Información",

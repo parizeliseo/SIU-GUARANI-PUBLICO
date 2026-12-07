@@ -73,12 +73,13 @@ object Compartir {
         val sb = StringBuilder("\uFEFF")
         sb.append("Institución;").append(campo(institucion)).append("\r\n")
         sb.append("Carrera;").append(campo(carrera)).append("\r\n\r\n")
-        sb.append("Código;Materia;Estado;Nota;Fecha;Detalle\r\n")
+        sb.append("Código;Materia;Año;Período;Estado;Nota;Fecha;Detalle\r\n")
         for (i in 0 until materias.length()) {
             val o = materias.optJSONObject(i) ?: continue
             val nota = o.opt("nota").let { if (it == null || it == JSONObject.NULL) "" else it.toString().replace('.', ',') }
             val f = o.optString("fecha").takeIf { it.length >= 10 }?.let { fecha(it.take(10)) } ?: ""
-            sb.append(listOf(o.optString("codigo"), o.optString("materia"), o.optString("estado"), nota, f, o.optString("detalle"))
+            val anio = o.optString("anio").let { if (Regex("^[1-9]$").matches(it)) Lector.ordinal(it.toInt()) + " año" else it }
+            sb.append(listOf(o.optString("codigo"), o.optString("materia"), anio, o.optString("periodo"), o.optString("estado"), nota, f, o.optString("detalle"))
                 .joinToString(";") { campo(it) }).append("\r\n")
         }
         return sb.toString()

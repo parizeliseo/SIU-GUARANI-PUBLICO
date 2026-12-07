@@ -1,13 +1,13 @@
 {
- "versionCode": 17,
- "versionName": "2.2",
- "apk": "https://raw.githubusercontent.com/parizeliseo/SIU-GUARANI-PUBLICO/main/publicado/Guarani-al-dia-2.2.apk",
- "sha256": "70de16e09dd47d965e7cb13b5b3dc9a57fed1ebdca77a2e550c702fadae22782",
- "tamano": 7281301,
+ "versionCode": 18,
+ "versionName": "2.3",
+ "apk": "https://raw.githubusercontent.com/parizeliseo/SIU-GUARANI-PUBLICO/main/publicado/Guarani-al-dia-2.3.apk",
+ "sha256": "d755b5b03e76ec5a81a22d661f12ce236793beb9ebc99ed46271a595b7d1007f",
+ "tamano": 7286709,
  "fecha": "2026-12-07",
  "novedades": [
-  "Botón «Cambiar carrera» siempre arriba, en el Tablero, el Menú y Guaraní",
-  "Lee el selector de carreras también en instituciones sin el rótulo «Propuesta:» (como IUGNA)",
-  "Más pruebas del instalador automático"
+  "Indica año, período y ciclo: «Cursando: 1.er año · 2.º cuatrimestre»",
+  "Materias agrupadas por año y período, como el plan de estudios",
+  "Reconoce cuatrimestres, semestres, módulos y ciclos, y la planilla suma Año y Período"
  ]
 }

@@ -154,7 +154,10 @@ Es el resumen de tu carrera, de arriba hacia abajo:
 
 - **Encabezado verde.** Dice con letras grandes **qué institución** y **qué carrera** estás
   viendo, el plan, el nombre de la cuenta y el usuario. A la derecha, si la **sesión está
-  abierta** o cerrada. Debajo, cuándo se actualizó por última vez.
+  abierta** o cerrada. Debajo, **dónde estás en la carrera**: por ejemplo *Cursando: 1.er año ·
+  2.º cuatrimestre* (el año y período de las materias que cursás ahora) y cuántas materias de ese
+  año ya aprobaste. Si no estás cursando nada, dice lo *Próximo en el plan*. Después, cuándo se
+  actualizó por última vez.
 - **Botones:** *Actualizar* lee Guaraní en el momento (también podés **deslizar hacia abajo**);
   *Compartir notas* manda tus calificaciones por WhatsApp, mail, etc.; *Abrir Guaraní* va al
   sitio.
@@ -162,6 +165,14 @@ Es el resumen de tu carrera, de arriba hacia abajo:
   promedio, aprobadas, finales pendientes y materias en curso. Debajo de cada número dice de
   dónde sale: por ejemplo, si el promedio lo informa Guaraní o lo calcula la app con tus notas
   aprobadas.
+- **Materias por año y período:** en *Materias y calificaciones*, tocá **Por año y período** y la
+  lista se agrupa como el plan de estudios: *1.er año · 1.er cuatrimestre*, *1.er año · 2.º
+  cuatrimestre*, *2.º año · Anual*… con cuántas aprobaste de cada grupo. Con **Por estado** vuelve
+  al orden de siempre, y cada materia muestra igual su año y período debajo del nombre. La app los
+  lee del plan de tu institución como sea que los escriba: en columnas (*Año*, *Período*), como
+  títulos (*Primer año*, *2do Cuatrimestre*, *Ciclo de Complementación Curricular*) o en renglones
+  separadores; también semestres, trimestres, bimestres, cursos de verano y **módulos** de las
+  diplomaturas (*Módulo I*, *Módulo 2*).
 - **Historia académica:** todos tus movimientos (cursadas, exámenes y reconocimientos), del más
   nuevo al más viejo, con **los mismos filtros que Guaraní**: arriba, las *Consultas habituales*
   (*Materias en curso*, *Materias aprobadas*, *Cursadas aprobadas*, *Historia completa*), y en
@@ -363,7 +374,7 @@ Hay tres formas:
 3. **Una nota nueva:** en el aviso de *Nueva calificación*, tocá **Compartir**.
 
 Y para tenerlas en una **planilla**: en *Materias y calificaciones*, tocá **Exportar**. Se arma
-un archivo con código, materia, estado, nota, fecha y detalle de cada materia, listo para abrir
+un archivo con código, materia, año, período, estado, nota, fecha y detalle de cada materia, listo para abrir
 en **Excel**, **Google Sheets** o LibreOffice, y Android te deja mandarlo a Drive, al correo o a
 otra app.
 

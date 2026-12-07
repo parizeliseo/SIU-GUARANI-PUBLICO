@@ -12,7 +12,7 @@ const estable = async (p) => { let last = -1, same = 0; for (let i = 0; i < 40; 
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 412, height: 900 } });
-  for (const name of ['inicio', 'historia_academica', 'plan_estudio', 'actuacion_provisoria', 'mis_inscripciones', 'datos_censales']) {
+  for (const name of ['inicio', 'historia_academica', 'plan_estudio', 'plan_agrupado', 'actuacion_provisoria', 'mis_inscripciones', 'datos_censales']) {
     await p.goto('file://' + path.resolve(__dirname, name + '.html'));
     const antes = JSON.parse(await p.evaluate(EXTRACT));
     const c1 = await p.evaluate(ACTIONS.replace('FASE', '1'));

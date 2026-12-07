@@ -147,6 +147,55 @@ object Lector {
 
     // ------------------------------------------------------------------ plan de estudio
 
+    // ------------------------------------------------------------------ año, período y ciclo
+
+    private val ORDINAL = mapOf("primer" to 1, "primero" to 1, "segundo" to 2, "tercer" to 3, "tercero" to 3, "cuarto" to 4,
+        "quinto" to 5, "sexto" to 6, "septimo" to 7)
+
+    /** «1.er», «2.º», «3.er»… */
+    fun ordinal(n: Int): String = if (n == 1 || n == 3) "$n.er" else "$n.º"
+
+    /** Año de la carrera escrito de cualquier forma («1», «1er año», «Primer año», «Año 2», «2°») → «1».. «9», o "". */
+    fun anioDe(s: String): String {
+        val n = norm(s)
+        if (Regex("^\\s*[1-9]\\.?\\s*(º|°|o|er|ro|do|to|vo|mo)?\\.?\\s*$").matches(n)) return n.trim().take(1)
+        Regex("\\b([1-9])\\.?\\s*(º|°|o|er|ro|do|to|vo|mo)?\\.?\\s*ano\\b").find(n)?.let { return it.groupValues[1] }
+        Regex("\\bano\\s*:?\\s*([1-9])\\b").find(n)?.let { return it.groupValues[1] }
+        Regex("\\b(primer|primero|segundo|tercer|tercero|cuarto|quinto|sexto|septimo)\\s+ano\\b").find(n)?.let { return ORDINAL[it.groupValues[1]].toString() }
+        return ""
+    }
+
+    /**
+     * Período escrito de cualquier forma → «1.er cuatrimestre», «2.º semestre», «Anual», «Curso de verano»…
+     * Si no lo reconoce devuelve el texto tal cual (o "" con [estricto]).
+     */
+    fun periodoDe(s: String, estricto: Boolean = false): String {
+        val n = norm(s)
+        if (n.isBlank()) return ""
+        if (Regex("\\banual\\b").containsMatchIn(n)) return "Anual"
+        if (Regex("\\bverano\\b").containsMatchIn(n)) return "Curso de verano"
+        if (Regex("\\binvierno\\b").containsMatchIn(n)) return "Curso de invierno"
+        // Diplomaturas y cursos: «Módulo I», «Módulo 2», «Primer módulo».
+        val romanos = mapOf("i" to 1, "ii" to 2, "iii" to 3, "iv" to 4, "v" to 5, "vi" to 6, "vii" to 7, "viii" to 8, "ix" to 9, "x" to 10)
+        Regex("\\bmodulo\\s*:?\\s*(\\d{1,2}|[ivx]{1,4})\\b").find(n)?.let { m ->
+            val v = m.groupValues[1]; (v.toIntOrNull() ?: romanos[v])?.let { return "Módulo $it" } }
+        Regex("\\b(primer|primero|segundo|tercer|tercero|cuarto|quinto|sexto)\\s+modulo\\b").find(n)?.let { return "Módulo ${ORDINAL[it.groupValues[1]]}" }
+        val tipos = listOf(Triple("cuatrimestre", "cuat(?:rimestre)?", "c"), Triple("semestre", "sem(?:estre)?", "s"),
+            Triple("trimestre", "trim(?:estre)?", "t"), Triple("bimestre", "bim(?:estre)?", "b"))
+        for ((nombre, largo, letra) in tipos) {
+            val num = Regex("\\b([1-6])\\.?\\s*(?:º|°|o|er|ro|do|to)?\\.?\\s*(?:$largo\\.?|$letra)(?![a-z])").find(n)?.groupValues?.get(1)
+                ?: Regex("\\b$largo\\.?\\s*:?\\s*([1-6])\\b").find(n)?.groupValues?.get(1)
+                ?: Regex("\\b(primer|primero|segundo|tercer|tercero|cuarto)\\s+$largo").find(n)?.let { ORDINAL[it.groupValues[1]].toString() }
+            if (num != null) return "${ordinal(num.toInt())} $nombre"
+            if (Regex("\\b$nombre\\b").containsMatchIn(n)) return nombre.replaceFirstChar { it.uppercase() }
+        }
+        return if (estricto || s.trim().length > 40) "" else s.trim()
+    }
+
+    /** «Ciclo de Complementación Curricular», «Ciclo Básico»… escrito al principio de un título, o "". */
+    fun cicloDe(s: String): String =
+        Regex("(?i)^\\s*(ciclo\\b[^·|,;:()]{2,60})").find(s)?.groupValues?.get(1)?.trim()?.trimEnd('-', '–', ' ') ?: ""
+
     /** Todas las actividades del plan, con su nota y origen cuando ya tienen. */
     fun dePlan(p: Scraper.Page): List<Reg> {
         val out = mutableListOf<Reg>()
@@ -154,8 +203,24 @@ object Lector {
             val a = col(t.head, *ACT); val o = col(t.head, "origen"); val n = col(t.head, "nota")
             if (a < 0 || (o < 0 && n < 0)) continue
             if (o < 0 && !norm(p.url + " " + p.title).contains("plan")) continue
-            val ti = col(t.head, "tipo"); val an = col(t.head, "ano"); val pe = col(t.head, "periodo")
+            val ti = col(t.head, "tipo"); val an = col(t.head, "ano", "nivel"); val pe = col(t.head, "periodo", "cuatrimestre", "semestre", "dictado")
+            // Año, período y ciclo del grupo: títulos antes de la tabla y renglones separadores («Segundo año», «1.er cuatrimestre»).
+            val titulo = listOf(t.grp, t.sec).joinToString(" · ")
+            var gAnio = titulo.split(" · ").map { anioDe(it) }.firstOrNull { it.isNotEmpty() } ?: ""
+            var gPer = titulo.split(" · ").map { periodoDe(it, estricto = true) }.firstOrNull { it.isNotEmpty() } ?: ""
+            var gCiclo = titulo.split(" · ").map { cicloDe(it) }.firstOrNull { it.isNotEmpty() } ?: ""
             for (r in t.rows) {
+                val llenas = r.filter { it.isNotBlank() }
+                if (llenas.size == 1 && llenas[0].length <= 90) {
+                    val x = llenas[0]
+                    val ya = anioDe(x); val yp = periodoDe(x, estricto = true); val yc = cicloDe(x)
+                    if (ya.isNotEmpty() || yp.isNotEmpty() || yc.isNotEmpty()) {
+                        if (yc.isNotEmpty()) { gCiclo = yc; if (ya.isEmpty()) gAnio = ""; if (yp.isEmpty()) gPer = "" }
+                        if (ya.isNotEmpty()) { gAnio = ya; if (yp.isEmpty()) gPer = "" }
+                        if (yp.isNotEmpty()) gPer = yp
+                        continue
+                    }
+                }
                 if (r.size < 2) continue
                 val (nombre, codigo) = nombreCodigo(cel(r, a))
                 if (nombre.length < 2 || norm(nombre) in ACT) continue
@@ -166,8 +231,10 @@ object Lector {
                     nota(notaCel) != null -> if (Regex("regular|cursad").containsMatchIn(norm(origen))) "regular" else "aprobada"
                     else -> "en_curso"
                 }
+                val anio = cel(r, an).let { v -> anioDe(v).ifEmpty { v.takeIf { it.length in 1..40 && !vacio(it) } ?: "" } }.ifEmpty { gAnio.ifEmpty { gCiclo } }
+                val periodo = cel(r, pe).let { v -> if (vacio(v)) "" else periodoDe(v) }.ifEmpty { gPer }
                 out += Reg(nombre, codigo, "plan", c, if (c in CON_NOTA) nota(notaCel) else null, fechaIso(notaCel), "plan",
-                    cel(r, ti), cel(r, an), cel(r, pe))
+                    cel(r, ti), anio, periodo)
             }
         }
         return out

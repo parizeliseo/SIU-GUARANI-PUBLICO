@@ -25,7 +25,8 @@ class Scraper(private val ctx: Context) {
     enum class State { OK, NEED_LOGIN, LOGIN_FAILED, CAPTCHA, OFFLINE, PROPUESTA }
 
     /** Una tabla de Guaraní: el título de la sección donde está, los encabezados y las filas. */
-    data class Table(val sec: String, val head: List<String>, val rows: List<List<String>>)
+    /** [grp]: año, período o ciclo escritos como títulos antes de la tabla («Primer año · 1.er cuatrimestre»). */
+    data class Table(val sec: String, val head: List<String>, val rows: List<List<String>>, val grp: String = "")
 
     /** Un documento oficial que Guaraní ofrece en una página (PDF, comprobante…). */
     data class Doc(val titulo: String, val url: String, val tipo: String, val contexto: String)
@@ -49,7 +50,7 @@ class Scraper(private val ctx: Context) {
                 val ts = e.optJSONArray("tables") ?: JSONArray()
                 val tables = (0 until ts.length()).mapNotNull { ts.optJSONObject(it) }.map { t ->
                     val rs = t.optJSONArray("rows") ?: JSONArray()
-                    Table(t.optString("sec"), strs(t.optJSONArray("head")), (0 until rs.length()).map { strs(rs.optJSONArray(it)) })
+                    Table(t.optString("sec"), strs(t.optJSONArray("head")), (0 until rs.length()).map { strs(rs.optJSONArray(it)) }, t.optString("grp"))
                 }
                 val ds = e.optJSONArray("docs") ?: JSONArray()
                 val docs = (0 until ds.length()).mapNotNull { ds.optJSONObject(it) }
@@ -167,7 +168,22 @@ class Scraper(private val ctx: Context) {
         else if(p.querySelectorAll){ var hs=p.querySelectorAll('h1,h2,h3,h4,h5,legend'); if(hs.length) sec=tx(hs[hs.length-1]); }
         p=p.previousElementSibling; }
       e=e.parentElement; }
-    tables.push({sec:sec.slice(0,80),head:head,rows:rows});
+    // Año, período y ciclo escritos como títulos antes de la tabla (planes agrupados por año o cuatrimestre).
+    var UA=/(\b(primer|segundo|tercer|cuarto|quinto|sexto|s[eé]ptimo)o?\s+a[nñ]o|\d\s*(º|°|er|ro|do|to|vo|mo)?\.?\s*a[nñ]o|a[nñ]o\s*\d)/i,
+        UP=/(cuatrimestre|semestre|trimestre|bimestre|anual|cuat\.|m[oó]dulo)/i, UC=/^\s*ciclo\b/i, ga='', gp='', gc='', e2=t, g3=0;
+    // Hacia atrás, de lo más cercano a lo más lejano: un período vale solo si todavía no apareció su año, y un año
+    // solo si todavía no apareció el ciclo (lo de antes pertenece a otro año u otro ciclo).
+    while(e2&&e2!==main&&g3++<6&&!gc){ var q=e2.previousElementSibling, g4=0;
+      while(q&&g4++<12&&!gc){ var qt=tx(q);
+        if(qt&&qt.length<=90&&!q.querySelector('table')){
+          if(UC.test(qt)) gc=qt;
+          else if(UA.test(qt)){ if(!ga) ga=qt; }
+          else if(UP.test(qt)){ if(!gp&&!ga) gp=qt; } }
+        else if(q.querySelector&&q.querySelector('table')&&ga) break;
+        q=q.previousElementSibling; }
+      e2=e2.parentElement; }
+    var grp=[gc,ga,gp].filter(function(x,i,a){ return x&&a.indexOf(x)===i; }).join(' · ');
+    tables.push({sec:sec.slice(0,80),head:head,rows:rows,grp:grp.slice(0,160)});
   });
 
   var propSel='', props=[];

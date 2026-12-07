@@ -5,6 +5,23 @@ se instala encima de la anterior y conserva cuentas, datos y ajustes.
 
 ---
 
+## Guaraní al día 2.3 — 7 de diciembre de 2026
+
+**Año, período y ciclo de cada materia**
+- El encabezado del tablero dice dónde estás: *Cursando: 1.er año · 2.º cuatrimestre*, con cuántas
+  materias de ese año aprobaste (o *Próximo en el plan* si no cursás nada).
+- *Materias y calificaciones* tiene **Por año y período**: la lista agrupada como el plan, con
+  «N de M aprobadas» por grupo. Cada materia muestra su año y período.
+- La lectura del plan entiende año y período en columnas, en títulos antes de cada tabla y en
+  renglones separadores; también ciclos (*Ciclo de Complementación Curricular*), semestres,
+  trimestres, bimestres, anual, cursos de verano/invierno y módulos (*Módulo I*). Se escriben
+  siempre igual: *1.er año*, *2.º cuatrimestre*, *Módulo 2*.
+- La planilla exportada suma las columnas *Año* y *Período*.
+- Pruebas: `AnioTest` (formas de escribir año y período, plan agrupado por títulos) y una página de
+  ejemplo nueva (datos inventados). 91 pruebas en total.
+
+---
+
 ## Guaraní al día 2.2 — 7 de diciembre de 2026
 
 **Botón «Cambiar carrera» siempre arriba**

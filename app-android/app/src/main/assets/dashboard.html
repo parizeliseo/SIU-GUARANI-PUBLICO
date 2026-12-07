@@ -182,6 +182,15 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
 .btn.mas{width:100%;margin-top:8px}
 .mat{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
 .mat-m{flex:1;min-width:0}.mat-n{font-weight:600;line-height:1.28;overflow-wrap:anywhere}
+.ubic{display:inline-flex;align-items:center;gap:7px;margin-top:9px;font-size:.84rem;font-weight:600;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:6px 11px;line-height:1.3}
+.ubic svg{width:16px;height:16px;flex:none;color:var(--gold)}
+.ubic small{display:block;font-weight:500;opacity:.8;font-size:.74rem}
+.vista{display:flex;gap:6px;margin:2px 0 8px}
+.grp-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:14px 0 2px;padding:6px 10px;border-radius:9px;
+  background:var(--m-cont, rgba(31,92,74,.08));font-weight:700;font-size:.86rem;color:var(--brand)}
+.grp-h span{font-weight:600;font-size:.76rem;color:var(--muted);white-space:nowrap}
+@media (prefers-color-scheme: dark){ .grp-h{color:#9FDCC3;background:rgba(159,220,195,.10)} }
 .mat-c{font-size:.76rem;color:var(--muted);margin-top:2px}
 .mat-d{font-size:.8rem;color:var(--muted);margin-top:5px;line-height:1.35;display:none}
 .mat.open .mat-d{display:block}
@@ -245,6 +254,7 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
       <button class="cambiar" id="cambiar" onclick="try{Android.elegirCarrera()}catch(e){}" aria-label="Cambiar de carrera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>Cambiar carrera</button></div>
     <div class="carr" id="carr"></div>
     <div class="hsub" id="plan" hidden></div>
+    <div class="ubic" id="ubic" hidden></div>
     <div class="hnote" id="multi" hidden></div>
     <div class="rev" id="rev"></div>
     <div class="acts">
@@ -318,6 +328,7 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     <div class="card-h"><h2><span class="ic" data-ico="book"></span>Materias y calificaciones</h2><div class="btns"><button class="btn" id="csv-btn" title="Planilla para Excel o Google Sheets">Exportar</button><button class="btn pri" id="share-btn">Compartir</button></div></div>
     <input class="search" id="q" type="search" placeholder="Buscar materia o código" autocomplete="off">
     <div class="filters" id="filtros"></div>
+    <div class="vista" id="vista"></div>
     <div id="mat-l"></div>
   </section>
 
@@ -387,6 +398,7 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     var sub=[]; if(acc.plan) sub.push('Plan: '+acc.plan); if(acc.nombre&&acc.nombre!==acc.institucion&&acc.nombre!==acc.carrera) sub.push('Cuenta: '+acc.nombre);
     if(acc.usuario) sub.push('Usuario: '+acc.usuario);
     $('plan').textContent=sub.join(' · '); $('plan').hidden=!sub.length;
+    ubicacion(data('materias'));
     // Todas tus propuestas, como el selector de Guaraní: cada una es una cuenta (así las notas no se mezclan).
     // La elegida tiene ✔; las otras cambian a su cuenta, o la crean con el mismo usuario si todavía no existe.
     var pcs=(acc.propuestas_cuentas||[]);
@@ -540,6 +552,32 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
 
   var GRUPOS=[['todas','Todas',null],['aprobadas','Aprobadas',['aprobada','promocionada']],['regular','Regulares',['regular']],
               ['en_curso','En curso',['en_curso']],['pendiente','Pendientes',['pendiente']],['otras','Desaprobadas',['desaprobada','ausente','libre']]];
+  // ---------- Año, período y ciclo ----------
+  function ord(n){ n=+n; return (n===1||n===3)?n+'.er':n+'.º'; }
+  function anioTxt(a){ return /^[1-9]$/.test(a||'')?ord(a)+' año':(a||''); }
+  function ubicTxt(m){ return [anioTxt(m.anio),m.periodo||''].filter(Boolean).join(' · '); }
+  var PER={'Anual':60,'Curso de verano':90,'Curso de invierno':50};
+  function perOrden(p){ if(!p) return 98; if(PER[p]!==undefined) return PER[p]; var n=/^(\d+)/.exec(p)||/^M[oó]dulo (\d+)/.exec(p); return n?+n[1]:70; }
+  function anioOrden(a){ return /^[1-9]$/.test(a||'')?+a:(a?0:99); }
+  function claveUbic(m){ return anioOrden(m.anio)*100+perOrden(m.periodo); }
+  /** Dónde está el alumno: el año y período de lo que cursa ahora (el más común); si no cursa nada, lo próximo del plan. */
+  function ubicacion(mats){
+    var u=$('ubic'), con=mats.filter(function(m){ return m.anio||m.periodo; });
+    if(!con.length){ u.hidden=true; return; }
+    var ahora=con.filter(function(m){ var c=cat(m); return c==='en_curso'; }), titulo='Cursando', lista=ahora;
+    if(!ahora.length){ lista=con.filter(function(m){ return cat(m)==='pendiente'; }).sort(function(a,b){ return claveUbic(a)-claveUbic(b); }).slice(0,1); titulo='Próximo en el plan'; }
+    if(!lista.length){ u.hidden=true; return; }
+    var cuenta={}; lista.forEach(function(m){ var k=ubicTxt(m); if(k) cuenta[k]=(cuenta[k]||0)+1; });
+    var ks=Object.keys(cuenta).sort(function(a,b){ return cuenta[b]-cuenta[a]; }); if(!ks.length){ u.hidden=true; return; }
+    // Cuánto del año (o ciclo) ya está aprobado.
+    var ref=lista.filter(function(m){ return ubicTxt(m)===ks[0]; })[0], del=con.filter(function(m){ return m.anio===ref.anio; });
+    var apr=del.filter(function(m){ return /aprobada|promocionada/.test(cat(m)); }).length;
+    clear(u); u.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
+    var t=el('div',null,titulo+': '+ks.slice(0,2).join(' y '));
+    if(ref.anio&&del.length>1) t.appendChild(el('small',null,apr+' de '+del.length+' materias '+(/^[1-9]$/.test(ref.anio)?'del '+anioTxt(ref.anio):'de '+ref.anio)+' aprobadas'));
+    u.appendChild(t); u.hidden=false;
+  }
+
   function materias(mats){
     var f=clear($('filtros'));
     GRUPOS.forEach(function(g){ var n=g[2]?mats.filter(function(m){ return g[2].indexOf(cat(m))>=0; }).length:mats.length;
@@ -549,11 +587,20 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     var orden={regular:0,en_curso:1,aprobada:2,promocionada:2,desaprobada:3,ausente:3,libre:3,pendiente:4};
     var vis=mats.filter(function(m){ return (!g[2]||g[2].indexOf(cat(m))>=0)&&(!q||norm(m.materia+' '+(m.codigo||'')).indexOf(q)>=0); })
       .sort(function(a,b){ var d=orden[cat(a)]-orden[cat(b)]; if(d) return d; return (b.fecha||'')<(a.fecha||'')?-1:(b.fecha||'')>(a.fecha||'')?1:0; });
-    var l=clear($('mat-l'));
+    var hayUbic=mats.some(function(m){ return m.anio||m.periodo; });
+    var vs=clear($('vista')); vs.hidden=!hayUbic; if(!hayUbic) st.vista='estado';
+    [['estado','Por estado'],['anio','Por año y período']].forEach(function(v){ var b=el('button','f'+((st.vista||'estado')===v[0]?' on':''),v[1]);
+      b.onclick=function(){ st.vista=v[0]; materias(mats); }; vs.appendChild(b); });
+    if(st.vista==='anio') vis=vis.slice().sort(function(a,b){ return claveUbic(a)-claveUbic(b)||(orden[cat(a)]-orden[cat(b)]); });
+    var l=clear($('mat-l')), grupo=null;
     if(!mats.length){ l.appendChild(el('div','empty','Todavía no hay materias. La app las lee de tu plan de estudio y de tu historia académica en la primera revisión.')); return; }
     if(!vis.length){ l.appendChild(el('div','empty','Ninguna materia coincide con la búsqueda.')); return; }
-    vis.forEach(function(m){ var c=cat(m); var row=el('div','mat'); var a=el('div','mat-m'); a.appendChild(el('div','mat-n',m.materia));
-      var meta=[]; if(m.codigo) meta.push(m.codigo); if(m.tipo) meta.push(m.tipo); if(m.anio) meta.push(/^\d+$/.test(m.anio)&&m.anio.length<3?m.anio+'.º año':m.anio); if(m.periodo) meta.push(m.periodo);
+    vis.forEach(function(m){ var c=cat(m);
+      if(st.vista==='anio'){ var k=ubicTxt(m)||'Sin año ni período en el plan';
+        if(k!==grupo){ grupo=k; var del=vis.filter(function(x){ return (ubicTxt(x)||'Sin año ni período en el plan')===k; });
+          var h=el('div','grp-h',k); h.appendChild(el('span',null,del.filter(function(x){ return /aprobada|promocionada/.test(cat(x)); }).length+' de '+del.length+' aprobadas')); l.appendChild(h); } }
+      var row=el('div','mat'); var a=el('div','mat-m'); a.appendChild(el('div','mat-n',m.materia));
+      var meta=[]; if(m.codigo) meta.push(m.codigo); if(m.tipo) meta.push(m.tipo); if(st.vista!=='anio'&&ubicTxt(m)) meta.push(ubicTxt(m));
       if(m.fecha&&c!=='pendiente') meta.push(corta(m.fecha));
       if(meta.length) a.appendChild(el('div','mat-c',meta.join(' · ')));
       if(m.detalle) a.appendChild(el('div','mat-d',m.detalle));
