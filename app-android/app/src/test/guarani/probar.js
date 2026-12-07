@@ -25,6 +25,29 @@ const estable = async (p) => { let last = -1, same = 0; for (let i = 0; i < 40; 
       '| tablas:', d.tables.map(t => `${t.sec.slice(0,18)}[${t.rows.length}]`).join(', ') || '-', '| docs:', d.docs.length, '| propuesta:', d.propSel || '-', '| secciones:', (d.subs||[]).join(', ') || '-');
   }
 
+  // Selector de propuestas sin rótulo «Propuesta:» (desplegable de la barra) y como <select>.
+  const assert = require('assert');
+  await p.goto('file://' + path.resolve(__dirname, 'selector_navbar.html'));
+  let e = JSON.parse(await p.evaluate(EXTRACT));
+  const l = JSON.parse(await p.evaluate(js('LEER_PROPUESTAS')));
+  console.log('selector barra'.padEnd(22), e.propSel, '|', e.props.join(' / '));
+  assert.strictEqual(e.props.length, 4); assert.deepStrictEqual(l.props, e.props);
+  assert.ok(e.props.includes('Diplomatura universitaria en seguridad y desarrollo de fronteras'));
+  assert.ok(/^Licenciatura en gesti/.test(e.propSel));
+  const elegir = js('ELEGIR_PROPUESTA');
+  assert.strictEqual(await p.evaluate(elegir.replace('OBJETIVO', JSON.stringify('Diplomatura en gestión integral de riesgos'))), 'ok');
+  e = JSON.parse(await p.evaluate(EXTRACT));
+  assert.ok(/^Diplomatura en gesti/.test(e.propSel), e.propSel);
+  console.log('  elegida ahora'.padEnd(22), e.propSel);
+  await p.goto('file://' + path.resolve(__dirname, 'selector_select.html'));
+  e = JSON.parse(await p.evaluate(EXTRACT));
+  console.log('selector select'.padEnd(22), e.propSel, '|', e.props.join(' / '));
+  assert.deepStrictEqual(e.props, ['Tecnicatura en Programación', 'Ingeniería en Sistemas de Información']);
+  assert.strictEqual(e.propSel, 'Ingeniería en Sistemas de Información');
+  // Una página sin selector no inventa propuestas.
+  await p.setContent('<ul><li>Licenciatura en Historia (noticia)</li><li>Otra cosa</li><li>Más</li></ul><p>Sin selector</p>');
+  assert.strictEqual(await p.evaluate(js('LEER_PROPUESTAS')), '');
+
   // Sub-secciones: tocar «Datos de contacto» dentro de Mis datos personales (lo que hace el Menú).
   await p.goto('file://' + path.resolve(__dirname, 'datos_censales.html'));
   const tocar = await p.evaluate(js('TOCAR_SECCION').replace('OBJETIVO', JSON.stringify('Datos de contacto')));

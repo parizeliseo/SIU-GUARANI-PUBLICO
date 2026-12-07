@@ -170,17 +170,52 @@ class Scraper(private val ctx: Context) {
     tables.push({sec:sec.slice(0,80),head:head,rows:rows});
   });
 
-  var propSel='', props=[], lab=null;
-  document.querySelectorAll('span,label,div,li,a,strong,b,p').forEach(function(e){ if(lab) return; var own='';
-    e.childNodes.forEach(function(n){ if(n.nodeType===3) own+=n.nodeValue; });
-    if(/^\s*Propuesta:?\s*$/i.test(own)) lab=e; });
-  if(lab){ var box=lab.parentElement, k=0;
-    while(box&&k++<3&&!box.querySelector('.dropdown-menu a, select, .dropdown-toggle, button')) box=box.parentElement;
-    if(box){ var sel=box.querySelector('select, .dropdown-toggle, button, .btn');
-      if(sel) propSel = sel.tagName==='SELECT' ? tx(sel.options[sel.selectedIndex]) : tx(sel);
-      // Nombre completo si la página lo tiene en «title» (en el menú suele verse cortado con «…»).
-      box.querySelectorAll('.dropdown-menu a, select option').forEach(function(o){ var t=tx(o), ti=(o.getAttribute('title')||'').replace(/\s+/g,' ').trim();
-        if(/(\.\.\.|…)$/.test(t)&&ti.length>t.length-3) t=ti; if(t&&props.indexOf(t)<0) props.push(t); }); } }
+  var propSel='', props=[];
+
+  // Selector de propuestas (carreras). 1) Rótulo «Propuesta:»; 2) algo cuyo id, class o name diga propuesta/carrera;
+  // 3) cualquier desplegable o lista con 2+ opciones que parecen carreras. Devuelve {box, sel, items}.
+  function cajaPropuestas(){
+    var CAR=/^(licenciatura|tecnicatura|t[eé]cnic|diplomatura|curso|carrera|profesorado|ingenier|maestr|doctorado|especializ|abogac|contador|medicina|arquitect|bachiller|ciclo|analista|traductor|enfermer|programa|posgrado|psicolog|odontolog|kinesiolog|nutrici|veterinari|bioqu|farmac|actuario|escribano|procurador|martillero|locutor|perito)/i;
+    function limpia(s){ return (s||'').replace(/\s+/g,' ').trim().replace(/^[^A-Za-zÀ-ÿ0-9(]+/,''); }
+    function itemsDe(b){ var q=b.querySelectorAll('.dropdown-menu a, .dropdown-menu li, select option'); if(!q.length) q=b.querySelectorAll('ul li a, ul li');
+      return Array.prototype.slice.call(q).filter(function(o){ return !(o.tagName==='LI'&&o.querySelector('a')); }); }
+    function caja(b){ var sel=null;
+      b.querySelectorAll('select, .dropdown-toggle, [data-toggle=dropdown], [data-bs-toggle=dropdown], button, .btn').forEach(function(x){
+        if(!sel&&!x.closest('.dropdown-menu')) sel=x; });
+      return {box:b, sel:sel, items:itemsDe(b)}; }
+    var lab=null;
+    document.querySelectorAll('span,label,div,li,a,strong,b,p,dt,th').forEach(function(e){ if(lab) return; var own='';
+      e.childNodes.forEach(function(n){ if(n.nodeType===3) own+=n.nodeValue; });
+      if(/^\s*(Propuesta|Carrera)s?\s*:?\s*$/i.test(own)) lab=e; });
+    if(lab){ var box=lab.parentElement, k=0;
+      while(box&&k++<3&&!box.querySelector('.dropdown-menu a, select, .dropdown-toggle, button')) box=box.parentElement;
+      if(box) return caja(box); }
+    var ids=document.querySelectorAll('[id*=propuesta i],[class*=propuesta i],[name*=propuesta i],[id*=carrera i],[class*=carrera i],[name*=carrera i]');
+    for(var i=0;i<ids.length;i++){ var b=ids[i], n=0;
+      while(b&&n++<3&&!(b.tagName==='SELECT'||b.querySelector('.dropdown-menu a, select'))) b=b.parentElement;
+      if(!b) continue; if(b.tagName==='SELECT') b=b.parentElement;
+      var c=caja(b); if(c.items.filter(function(o){ return CAR.test(limpia(o.innerText||o.textContent)); }).length>=2) return c; }
+    // Primero las listas fuera del contenido de la página (encabezado y barra), después las de adentro.
+    var listas=Array.prototype.slice.call(document.querySelectorAll('.dropdown-menu, select, ul'))
+      .sort(function(x,y){ return (x.closest('#kernel_contenido')?1:0)-(y.closest('#kernel_contenido')?1:0); });
+    for(var j=0;j<listas.length;j++){ var L=listas[j];
+      var its=Array.prototype.slice.call(L.querySelectorAll(L.tagName==='SELECT'?'option':'a, li'))
+        .filter(function(o){ return !(o.tagName==='LI'&&o.querySelector('a')); });
+      if(its.length<2||its.length>12) continue;
+      var car=its.filter(function(o){ return CAR.test(limpia(o.innerText||o.textContent)); }).length;
+      if(car>=2&&car>=its.length-1){ var bx=L.tagName==='SELECT'?L.parentElement:(L.closest('.dropdown, .btn-group, li, div')||L.parentElement); return caja(bx); } }
+    return null; }
+  function marcada(items){ for(var i=0;i<items.length;i++){ var o=items[i], t=(o.innerText||o.textContent||'');
+      if(/^\s*[✔✓☑]/.test(t)||o.selected||/\b(active|selected|actual|current)\b/.test(o.className||'')||(o.parentElement&&/\b(active|selected)\b/.test(o.parentElement.className||''))
+        ||o.getAttribute('aria-checked')==='true'||o.getAttribute('aria-current')||o.querySelector('.icon-ok, .fa-check, .glyphicon-ok, .icon-check')) return o; } return null; }
+  var cp=cajaPropuestas();
+  if(cp){ var sel=cp.sel;
+    if(sel) propSel = sel.tagName==='SELECT' ? tx(sel.options[sel.selectedIndex]) : tx(sel);
+    var mk=marcada(cp.items);
+    if(mk&&(!propSel||/^(propuestas?|carreras?|cambiar.*)$/i.test(propSel.replace(/[:▾▼\s]+$/,'')))) propSel=tx(mk);
+    // Nombre completo si la página lo tiene en «title» (en el menú suele verse cortado con «…»).
+    cp.items.forEach(function(o){ var t=tx(o), ti=(o.getAttribute('title')||'').replace(/\s+/g,' ').trim();
+      if(/(\.\.\.|…)$/.test(t)&&ti.length>t.length-3) t=ti; if(t&&props.indexOf(t)<0) props.push(t); }); }
 
   var docs=[], here=location.href.replace(/#.*/,'');
   main.querySelectorAll('a,button,input[type=button],input[type=submit]').forEach(function(el){
@@ -296,19 +331,50 @@ class Scraper(private val ctx: Context) {
 (function(obj){
   function tx(e){ return ((e&&(e.innerText||e.textContent))||'').replace(/\s+/g,' ').trim(); }
   function nm(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^[^a-z0-9(]+/,'').replace(/^\([^()]{1,20}\)\s*/,'').replace(/[▾▼▸»]+$/,'').replace(/\s+/g,' ').trim(); }
-  var lab=null;
-  document.querySelectorAll('span,label,div,li,a,strong,b,p').forEach(function(e){ if(lab) return; var own='';
-    e.childNodes.forEach(function(n){ if(n.nodeType===3) own+=n.nodeValue; });
-    if(/^\s*Propuesta:?\s*$/i.test(own)) lab=e; });
-  if(!lab) return '';
-  var box=lab.parentElement, k=0;
-  while(box&&k++<3&&!box.querySelector('.dropdown-menu a, select, .dropdown-toggle, button')) box=box.parentElement;
-  if(!box) return '';
+
+  // Selector de propuestas (carreras). 1) Rótulo «Propuesta:»; 2) algo cuyo id, class o name diga propuesta/carrera;
+  // 3) cualquier desplegable o lista con 2+ opciones que parecen carreras. Devuelve {box, sel, items}.
+  function cajaPropuestas(){
+    var CAR=/^(licenciatura|tecnicatura|t[eé]cnic|diplomatura|curso|carrera|profesorado|ingenier|maestr|doctorado|especializ|abogac|contador|medicina|arquitect|bachiller|ciclo|analista|traductor|enfermer|programa|posgrado|psicolog|odontolog|kinesiolog|nutrici|veterinari|bioqu|farmac|actuario|escribano|procurador|martillero|locutor|perito)/i;
+    function limpia(s){ return (s||'').replace(/\s+/g,' ').trim().replace(/^[^A-Za-zÀ-ÿ0-9(]+/,''); }
+    function itemsDe(b){ var q=b.querySelectorAll('.dropdown-menu a, .dropdown-menu li, select option'); if(!q.length) q=b.querySelectorAll('ul li a, ul li');
+      return Array.prototype.slice.call(q).filter(function(o){ return !(o.tagName==='LI'&&o.querySelector('a')); }); }
+    function caja(b){ var sel=null;
+      b.querySelectorAll('select, .dropdown-toggle, [data-toggle=dropdown], [data-bs-toggle=dropdown], button, .btn').forEach(function(x){
+        if(!sel&&!x.closest('.dropdown-menu')) sel=x; });
+      return {box:b, sel:sel, items:itemsDe(b)}; }
+    var lab=null;
+    document.querySelectorAll('span,label,div,li,a,strong,b,p,dt,th').forEach(function(e){ if(lab) return; var own='';
+      e.childNodes.forEach(function(n){ if(n.nodeType===3) own+=n.nodeValue; });
+      if(/^\s*(Propuesta|Carrera)s?\s*:?\s*$/i.test(own)) lab=e; });
+    if(lab){ var box=lab.parentElement, k=0;
+      while(box&&k++<3&&!box.querySelector('.dropdown-menu a, select, .dropdown-toggle, button')) box=box.parentElement;
+      if(box) return caja(box); }
+    var ids=document.querySelectorAll('[id*=propuesta i],[class*=propuesta i],[name*=propuesta i],[id*=carrera i],[class*=carrera i],[name*=carrera i]');
+    for(var i=0;i<ids.length;i++){ var b=ids[i], n=0;
+      while(b&&n++<3&&!(b.tagName==='SELECT'||b.querySelector('.dropdown-menu a, select'))) b=b.parentElement;
+      if(!b) continue; if(b.tagName==='SELECT') b=b.parentElement;
+      var c=caja(b); if(c.items.filter(function(o){ return CAR.test(limpia(o.innerText||o.textContent)); }).length>=2) return c; }
+    // Primero las listas fuera del contenido de la página (encabezado y barra), después las de adentro.
+    var listas=Array.prototype.slice.call(document.querySelectorAll('.dropdown-menu, select, ul'))
+      .sort(function(x,y){ return (x.closest('#kernel_contenido')?1:0)-(y.closest('#kernel_contenido')?1:0); });
+    for(var j=0;j<listas.length;j++){ var L=listas[j];
+      var its=Array.prototype.slice.call(L.querySelectorAll(L.tagName==='SELECT'?'option':'a, li'))
+        .filter(function(o){ return !(o.tagName==='LI'&&o.querySelector('a')); });
+      if(its.length<2||its.length>12) continue;
+      var car=its.filter(function(o){ return CAR.test(limpia(o.innerText||o.textContent)); }).length;
+      if(car>=2&&car>=its.length-1){ var bx=L.tagName==='SELECT'?L.parentElement:(L.closest('.dropdown, .btn-group, li, div')||L.parentElement); return caja(bx); } }
+    return null; }
+  function marcada(items){ for(var i=0;i<items.length;i++){ var o=items[i], t=(o.innerText||o.textContent||'');
+      if(/^\s*[✔✓☑]/.test(t)||o.selected||/\b(active|selected|actual|current)\b/.test(o.className||'')||(o.parentElement&&/\b(active|selected)\b/.test(o.parentElement.className||''))
+        ||o.getAttribute('aria-checked')==='true'||o.getAttribute('aria-current')||o.querySelector('.icon-ok, .fa-check, .glyphicon-ok, .icon-check')) return o; } return null; }
+  var cp=cajaPropuestas(); if(!cp) return '';
+  var box=cp.box;
   var o=nm(obj);
   var sel=box.querySelector('select');
   if(sel){ for(var i=0;i<sel.options.length;i++){ if(nm(tx(sel.options[i]))===o){ sel.selectedIndex=i;
     sel.dispatchEvent(new Event('change',{bubbles:true})); return 'ok'; } } }
-  var as=box.querySelectorAll('.dropdown-menu a');
+  var as=cp.items.map(function(x){ return x.tagName==='A'?x:(x.querySelector('a')||x); });
   for(var j=0;j<as.length;j++){ if(nm(tx(as[j]))===o||nm(as[j].getAttribute('title'))===o){ as[j].click(); return 'ok'; } }
   return '';
 })(OBJETIVO)"""
@@ -318,6 +384,54 @@ class Scraper(private val ctx: Context) {
             .replace("  var o=nm(obj);\n", "  var o=nm(obj);\n  var actual=box.querySelector('select, .dropdown-toggle, button, .btn');\n" +
                 "  var ac=actual?nm(actual.tagName==='SELECT'?tx(actual.options[actual.selectedIndex]):tx(actual)).replace(/(\\.\\.\\.|…)\\s*$/,'').trim():'';\n" +
                 "  if(ac&&(ac===o||(ac.length>=12&&o.indexOf(ac)===0))) return 'ya';\n")
+
+/** Lee el selector de propuestas de la página abierta (pestaña Guaraní): {"sel": "...", "props": [...]}. */
+        const val LEER_PROPUESTAS = """
+(function(){
+  function tx(e){ return ((e&&(e.innerText||e.textContent))||'').replace(/\s+/g,' ').trim(); }
+  // Selector de propuestas (carreras). 1) Rótulo «Propuesta:»; 2) algo cuyo id, class o name diga propuesta/carrera;
+  // 3) cualquier desplegable o lista con 2+ opciones que parecen carreras. Devuelve {box, sel, items}.
+  function cajaPropuestas(){
+    var CAR=/^(licenciatura|tecnicatura|t[eé]cnic|diplomatura|curso|carrera|profesorado|ingenier|maestr|doctorado|especializ|abogac|contador|medicina|arquitect|bachiller|ciclo|analista|traductor|enfermer|programa|posgrado|psicolog|odontolog|kinesiolog|nutrici|veterinari|bioqu|farmac|actuario|escribano|procurador|martillero|locutor|perito)/i;
+    function limpia(s){ return (s||'').replace(/\s+/g,' ').trim().replace(/^[^A-Za-zÀ-ÿ0-9(]+/,''); }
+    function itemsDe(b){ var q=b.querySelectorAll('.dropdown-menu a, .dropdown-menu li, select option'); if(!q.length) q=b.querySelectorAll('ul li a, ul li');
+      return Array.prototype.slice.call(q).filter(function(o){ return !(o.tagName==='LI'&&o.querySelector('a')); }); }
+    function caja(b){ var sel=null;
+      b.querySelectorAll('select, .dropdown-toggle, [data-toggle=dropdown], [data-bs-toggle=dropdown], button, .btn').forEach(function(x){
+        if(!sel&&!x.closest('.dropdown-menu')) sel=x; });
+      return {box:b, sel:sel, items:itemsDe(b)}; }
+    var lab=null;
+    document.querySelectorAll('span,label,div,li,a,strong,b,p,dt,th').forEach(function(e){ if(lab) return; var own='';
+      e.childNodes.forEach(function(n){ if(n.nodeType===3) own+=n.nodeValue; });
+      if(/^\s*(Propuesta|Carrera)s?\s*:?\s*$/i.test(own)) lab=e; });
+    if(lab){ var box=lab.parentElement, k=0;
+      while(box&&k++<3&&!box.querySelector('.dropdown-menu a, select, .dropdown-toggle, button')) box=box.parentElement;
+      if(box) return caja(box); }
+    var ids=document.querySelectorAll('[id*=propuesta i],[class*=propuesta i],[name*=propuesta i],[id*=carrera i],[class*=carrera i],[name*=carrera i]');
+    for(var i=0;i<ids.length;i++){ var b=ids[i], n=0;
+      while(b&&n++<3&&!(b.tagName==='SELECT'||b.querySelector('.dropdown-menu a, select'))) b=b.parentElement;
+      if(!b) continue; if(b.tagName==='SELECT') b=b.parentElement;
+      var c=caja(b); if(c.items.filter(function(o){ return CAR.test(limpia(o.innerText||o.textContent)); }).length>=2) return c; }
+    // Primero las listas fuera del contenido de la página (encabezado y barra), después las de adentro.
+    var listas=Array.prototype.slice.call(document.querySelectorAll('.dropdown-menu, select, ul'))
+      .sort(function(x,y){ return (x.closest('#kernel_contenido')?1:0)-(y.closest('#kernel_contenido')?1:0); });
+    for(var j=0;j<listas.length;j++){ var L=listas[j];
+      var its=Array.prototype.slice.call(L.querySelectorAll(L.tagName==='SELECT'?'option':'a, li'))
+        .filter(function(o){ return !(o.tagName==='LI'&&o.querySelector('a')); });
+      if(its.length<2||its.length>12) continue;
+      var car=its.filter(function(o){ return CAR.test(limpia(o.innerText||o.textContent)); }).length;
+      if(car>=2&&car>=its.length-1){ var bx=L.tagName==='SELECT'?L.parentElement:(L.closest('.dropdown, .btn-group, li, div')||L.parentElement); return caja(bx); } }
+    return null; }
+  function marcada(items){ for(var i=0;i<items.length;i++){ var o=items[i], t=(o.innerText||o.textContent||'');
+      if(/^\s*[✔✓☑]/.test(t)||o.selected||/\b(active|selected|actual|current)\b/.test(o.className||'')||(o.parentElement&&/\b(active|selected)\b/.test(o.parentElement.className||''))
+        ||o.getAttribute('aria-checked')==='true'||o.getAttribute('aria-current')||o.querySelector('.icon-ok, .fa-check, .glyphicon-ok, .icon-check')) return o; } return null; }
+  var cp=cajaPropuestas(); if(!cp) return '';
+  var sel=cp.sel, ps=cp.sel?(cp.sel.tagName==='SELECT'?tx(cp.sel.options[cp.sel.selectedIndex]):tx(cp.sel)):'';
+  var mk=marcada(cp.items); if(mk&&(!ps||/^(propuestas?|carreras?|cambiar.*)$/i.test(ps.replace(/[:▾▼\s]+$/,'')))) ps=tx(mk);
+  var props=[]; cp.items.forEach(function(o){ var t=tx(o), ti=(o.getAttribute('title')||'').replace(/\s+/g,' ').trim();
+    if(/(\.\.\.|…)$/.test(t)&&ti.length>t.length-3) t=ti; if(t&&props.indexOf(t)<0) props.push(t); });
+  return JSON.stringify({sel:ps, props:props});
+})()"""
 
         /** Toca, dentro de la página, la sección con ese nombre (sub-secciones del Menú). Devuelve "ok" si la encontró. */
         const val TOCAR_SECCION = """

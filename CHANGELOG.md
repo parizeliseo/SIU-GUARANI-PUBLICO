@@ -5,6 +5,28 @@ se instala encima de la anterior y conserva cuentas, datos y ajustes.
 
 ---
 
+## Guaraní al día 2.2 — 7 de diciembre de 2026
+
+**Botón «Cambiar carrera» siempre arriba**
+- En el encabezado del Tablero, al lado de *CARRERA*: botón dorado **⇄ Cambiar carrera**. En Menú y
+  Guaraní, la barra de arriba con *Cambiar*. Aparece siempre que haya una cuenta.
+- Corregido: en la 2.1 la barra no aparecía (se calculaba con la pestaña anterior) y solo se
+  mostraba si la app ya conocía 2 carreras o más.
+- Si la app conoce una sola carrera, ofrece **Buscar mis carreras**: abre Guaraní y lee el selector.
+
+**Lectura del selector de propuestas en más instituciones**
+- Antes solo se reconocía con el rótulo «Propuesta:». Ahora también: desplegables de la barra sin
+  rótulo (como el de IUGNA, con ✔ en la elegida y nombres cortados con «…»), `select` de carrera y
+  elementos con *propuesta*/*carrera* en su id o clase. Lo mismo para elegir la propuesta.
+- La pestaña Guaraní lee el selector de cada página que abrís y guarda la lista al momento.
+
+**Verificación**
+- Pruebas nuevas: `CarreraTest` (barra, lista, crear y cambiar de cuenta), instalador de paquetes y
+  resultado de la instalación (confirmación, rechazo de una confirmación falsa, falla), y dos páginas
+  de ejemplo nuevas para el selector (datos inventados). 85 pruebas en total.
+
+---
+
 ## Guaraní al día 2.1 — 3 de diciembre de 2026
 
 **Se actualiza sola desde el repositorio**

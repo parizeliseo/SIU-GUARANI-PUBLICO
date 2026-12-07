@@ -80,6 +80,46 @@ class ActualizadorTest {
         assertThrows(SecurityException::class.java) { Actualizador.autoActualizar(c) }
     }
 
+    @Test fun instalaConElInstaladorDePaquetes() {
+        val f = java.io.File(c.cacheDir, "prueba.apk").apply { writeBytes(contenido) }
+        val v = Actualizador.parse(json(9999))!!
+        Actualizador.instalarSesion(c, f, v, auto = true)
+        val pi = c.packageManager.packageInstaller
+        val ses = pi.allSessions.single()
+        assertEquals(c.packageName, ses.appPackageName)
+        assertEquals("Instalando la 9.9…", Actualizador.estado(c))
+    }
+
+    private fun resultado(estado: Int, extra: android.content.Intent.() -> Unit = {}) =
+        android.content.Intent(Actualizador.ACCION_ESTADO).putExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, estado)
+            .putExtra("version", "9.9").putExtra("auto", true).apply(extra)
+
+    @Test fun siAndroidPideConfirmarQuedaUnaNotificacion() {
+        val confirmar = android.content.Intent("android.content.pm.action.CONFIRM_INSTALL").setPackage("com.android.packageinstaller")
+        InstalacionReceiver().onReceive(c, resultado(android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            putExtra(android.content.Intent.EXTRA_INTENT, confirmar) })
+        val n = shadowOf(nm).allNotifications.single()
+        assertEquals("Guaraní al día 9.9 ya está descargada", n.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+        assertEquals("La 9.9 espera tu confirmación", Actualizador.estado(c))
+    }
+
+    @Test fun noAbreUnaConfirmacionQueApunteALaPropiaApp() {
+        val trampa = android.content.Intent().setClassName(c.packageName, "ar.pariz.guarani.MainActivity")
+        InstalacionReceiver().onReceive(c, resultado(android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            putExtra(android.content.Intent.EXTRA_INTENT, trampa) })
+        assertTrue(shadowOf(nm).allNotifications.isEmpty())
+        assertNull(shadowOf(c as Application).nextStartedActivity)
+    }
+
+    @Test fun siFallaAvisaYQuedaElBotonManual() {
+        InstalacionReceiver().onReceive(c, resultado(android.content.pm.PackageInstaller.STATUS_FAILURE))
+        assertEquals("No se pudo instalar la 9.9 sola", Actualizador.estado(c))
+        assertEquals("Guaraní al día 9.9 está lista", shadowOf(nm).allNotifications.single().extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+        // Una intención ajena (otra acción) no hace nada.
+        InstalacionReceiver().onReceive(c, android.content.Intent("otra.cosa"))
+        assertEquals(1, shadowOf(nm).allNotifications.size)
+    }
+
     @Test fun despuesDeActualizarseAvisaUnaSolaVez() {
         Actualizador.alActualizarse(c); Actualizador.alActualizarse(c)
         val n = shadowOf(nm).allNotifications.single()

@@ -281,8 +281,8 @@ class MainActivity : AppCompatActivity() {
         setPane.visibility = if (id == R.id.nav_set) View.VISIBLE else View.GONE
         if (id == R.id.nav_web) ensureGuaraniLoaded()
         if (id == R.id.nav_set) loadSettingsFields()
+        pestaña = id
         refreshPages()
-        barraCarrera()
     }
 
     /** Cambia la cuenta activa (tablero, menú y pestaña Guaraní). */
@@ -454,19 +454,68 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Barra de arriba: la carrera que se ve y el botón «Cambiar» (si hay más de una para elegir). */
-    private fun barraCarrera() {
+    private var pestaña = R.id.nav_dash
+
+    private fun barraCarrera(tab: Int = pestaña) {
         val bar = findViewById<View>(R.id.carreraBar) ?: return
         val p = cur()
         val ops = if (p == null) emptyList() else opcionesCarrera()
-        val enAjustes = ::setPane.isInitialized && setPane.visibility == View.VISIBLE
-        bar.visibility = if (p != null && ops.size >= 2 && !enAjustes) View.VISIBLE else View.GONE
+        // En el Tablero el botón está en el encabezado; acá, arriba del Menú y de la pestaña Guaraní. Siempre que haya cuenta.
+        bar.visibility = if (p != null && (tab == R.id.nav_menu || tab == R.id.nav_web)) View.VISIBLE else View.GONE
         if (p != null) findViewById<TextView>(R.id.carreraNombre).text = ops.firstOrNull { it.actual }?.texto ?: p.nombre
+    }
+
+    /** Se tocó «Buscar mis carreras»: al cargar Guaraní, se lee el selector y se vuelve a mostrar la lista. */
+    private var buscandoCarreras = 0L
+
+    private fun buscarCarreras() {
+        buscandoCarreras = System.currentTimeMillis()
+        toast("Buscando tus carreras en Guaraní…")
+        nav.selectedItemId = R.id.nav_web
+        if (gLoadedFor != null) gWeb.postDelayed({ leerPropuestasDe(gWeb) }, 600)
+        cur()?.let { Scheduler.checkNow(this, it.id) }
+    }
+
+    /**
+     * Lee el selector de propuestas de la página abierta en la pestaña Guaraní y lo guarda en la cuenta (así el botón
+     * «Cambiar carrera» tiene la lista aunque la revisión todavía no haya terminado).
+     */
+    private fun leerPropuestasDe(view: WebView) {
+        val p = cur() ?: return
+        view.evaluateJavascript(Scraper.LEER_PROPUESTAS) { r ->
+            val o = runCatching { JSONObject(JSONArray("[$r]").optString(0)) }.getOrNull()
+            val props = o?.optJSONArray("props")?.let { a -> (0 until a.length()).map { Lector.limpio(a.optString(it)) } }
+                ?.filter { it.length > 2 }?.distinct().orEmpty()
+            if (props.size >= 2) {
+                val res = Store.resumen(this, p.id)
+                val antes = res.optJSONArray("propuestas")?.toString()
+                res.put("propuestas", JSONArray(props))
+                if (res.optString("propuesta").isBlank()) Lector.limpio(o?.optString("sel").orEmpty()).takeIf { it.length > 2 }?.let { res.put("propuesta", it) }
+                if (antes != res.optJSONArray("propuestas")?.toString()) { Store.putResumen(this, p.id, res); refreshPages() }
+            }
+            if (buscandoCarreras > 0 && System.currentTimeMillis() - buscandoCarreras < 60_000) {
+                buscandoCarreras = 0
+                if (props.size >= 2) elegirCarrera()
+                else toast("No encontré el selector de propuestas en esta página. Si tenés una sola carrera en esta institución, no hay otra para elegir.")
+            }
+        }
     }
 
     /** Lista para pasar de una carrera a otra con un toque (o crear la cuenta de una que todavía no tiene). */
     private fun elegirCarrera() {
         val ops = opcionesCarrera()
         if (ops.isEmpty()) { toast("Primero agregá tu cuenta de Guaraní"); nav.selectedItemId = R.id.nav_set; return }
+        if (ops.size < 2) {
+            // Todavía no se leyó la lista de carreras: se busca en Guaraní (el selector de propuestas de arriba).
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Cambiar de carrera")
+                .setMessage("Por ahora la app conoce una sola carrera: «${ops[0].texto}».\n\nTocá «Buscar mis carreras»: la app abre Guaraní, lee el selector de propuestas y te muestra todas para elegir.")
+                .setPositiveButton("Buscar mis carreras") { _, _ -> buscarCarreras() }
+                .setNeutralButton("Agregar otra cuenta") { _, _ -> editingId = null; nav.selectedItemId = R.id.nav_set; loadSettingsFields() }
+                .setNegativeButton("Cancelar", null)
+                .show()
+            return
+        }
         MaterialAlertDialogBuilder(this)
             .setTitle("Cambiar de carrera")
             .setSingleChoiceItems(ops.map { it.texto }.toTypedArray(), ops.indexOfFirst { it.actual }) { d, n ->
@@ -745,6 +794,7 @@ class MainActivity : AppCompatActivity() {
                 if (p != null && url != null && trusted(url, p)) view?.evaluateJavascript(HOOK, null)
                 view?.postDelayed({ autoLogin(view) }, 900)
                 if (p != null && url != null && sameSite(url, p)) view?.postDelayed({ alinearPropuesta(view, p) }, 1200)
+                if (p != null && url != null && sameSite(url, p)) view?.postDelayed({ leerPropuestasDe(view) }, 2200)
                 if (seccionPendiente != null) view?.postDelayed({ tocarSeccionPendiente(view) }, 900)
             }
             override fun shouldOverrideUrlLoading(view: WebView?, req: WebResourceRequest?): Boolean {

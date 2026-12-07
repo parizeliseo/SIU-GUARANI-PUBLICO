@@ -461,10 +461,11 @@ inscripciones de una no se mezclen con los de la otra:
   leyendo la suya.
 - En *Mis inscripciones*, que lista las filas de todas tus propuestas juntas, la app se queda
   solo con las de la cuenta.
-- **Botón «Cambiar» (arriba de todo).** Si tenés más de una carrera, arriba del Tablero, del Menú
-  y de la pestaña Guaraní hay una barra verde oscuro que dice **CARRERA** y el nombre de la que
-  estás viendo, con el botón dorado **Cambiar**. Tocalo (o tocá la barra) y elegí otra de la
-  lista: la app pasa a esa carrera con sus notas, su menú y su página de Guaraní. Las que dicen
+- **Botón «Cambiar carrera» (arriba de todo).** En el Tablero está en el encabezado, al lado de
+  **CARRERA**: el botón dorado **⇄ Cambiar carrera**. En el Menú y en la pestaña Guaraní, arriba
+  hay una barra verde oscuro con la carrera que estás viendo y el botón **Cambiar**. Siempre está,
+  aunque la app todavía no conozca tus otras carreras: en ese caso ofrece **Buscar mis carreras**,
+  abre Guaraní y lee el selector de propuestas. Elegí otra de la lista: la app pasa a esa carrera con sus notas, su menú y su página de Guaraní. Las que dicen
   *(+ crear cuenta)* todavía no tienen cuenta: al elegirlas, la app la crea con tu mismo usuario.
   Abajo, *Agregar otra cuenta* sirve para una carrera de otra institución. También está el atajo
   **Cambiar carrera** al mantener apretado el ícono de la app.

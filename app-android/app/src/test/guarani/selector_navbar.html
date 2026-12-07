@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>SIU Guaraní - Inicio</title></head><body>
+<!-- Página de prueba con datos inventados: selector de propuestas sin el rótulo «Propuesta:», como en algunas instituciones. -->
+<div class="navbar"><div class="navbar-inner">
+ <a class="brand" href="#">SIU Guaraní</a>
+ <ul class="nav">
+  <li class="dropdown"><a class="dropdown-toggle" data-toggle="dropdown" href="#">Reportes</a>
+   <ul class="dropdown-menu"><li><a href="historia">Historia académica</a></li><li><a href="plan">Plan de estudios</a></li></ul></li>
+  <li class="dropdown"><a class="dropdown-toggle" data-toggle="dropdown" href="#">Trámites</a>
+   <ul class="dropdown-menu"><li><a href="cert">Solicitar certificado</a></li></ul></li>
+ </ul>
+ <div class="pull-right">
+  <div class="dropdown js-selector">
+   <a class="dropdown-toggle" data-toggle="dropdown" href="#">Licenciatura en gestión y seguridad de l... ▾</a>
+   <ul class="dropdown-menu">
+    <li><a href="#" title="Curso de nivelación ingreso ciclo de licenciatura">Curso de nivelación ingreso ciclo de lic...</a></li>
+    <li><a href="#" title="Diplomatura en gestión integral de riesgos">Diplomatura en gestión integral de riesg...</a></li>
+    <li><a href="#" title="Diplomatura universitaria en seguridad y desarrollo de fronteras">Diplomatura universitaria en seguridad y...</a></li>
+    <li><a href="#" title="Licenciatura en gestión y seguridad de las tecnologías de la información">✔ Licenciatura en gestión y seguridad de l...</a></li>
+   </ul>
+  </div>
+  <div class="dropdown"><a class="dropdown-toggle" data-toggle="dropdown" href="#">PEREZ JUAN</a>
+   <ul class="dropdown-menu"><li><a href="perfil">Mi perfil</a></li><li><a href="salir">Cerrar sesión</a></li></ul></div>
+ </div>
+</div></div>
+<div id="kernel_contenido"><h2>Bienvenido</h2><ul><li>Licenciatura en Historia (noticia)</li><li>Carrera docente: charla</li><li>Otra noticia</li></ul></div>
+<script>
+// Al elegir otra propuesta, el menú cambia (como hace Guaraní al recargar).
+document.querySelectorAll('.js-selector .dropdown-menu a').forEach(function(a){ a.addEventListener('click',function(e){ e.preventDefault();
+  document.querySelectorAll('.js-selector .dropdown-menu a').forEach(function(x){ x.textContent=x.textContent.replace(/^✔\s*/,''); });
+  a.textContent='✔ '+a.textContent; document.querySelector('.js-selector .dropdown-toggle').textContent=a.textContent.replace(/^✔\s*/,'')+' ▾'; }); });
+</script></body></html>
