@@ -1,13 +1,13 @@
 {
- "versionCode": 18,
- "versionName": "2.3",
- "apk": "https://raw.githubusercontent.com/parizeliseo/SIU-GUARANI-PUBLICO/main/publicado/Guarani-al-dia-2.3.apk",
- "sha256": "d755b5b03e76ec5a81a22d661f12ce236793beb9ebc99ed46271a595b7d1007f",
- "tamano": 7286709,
- "fecha": "2026-12-07",
+ "versionCode": 19,
+ "versionName": "2.4",
+ "apk": "https://raw.githubusercontent.com/parizeliseo/SIU-GUARANI-PUBLICO/main/publicado/Guarani-al-dia-2.4.apk",
+ "sha256": "4d785c3eeade115d8b50e14c9267919d58a3aa2ab5777d10c2d78ed454397b06",
+ "tamano": 7288153,
+ "fecha": "2026-12-12",
  "novedades": [
-  "Indica año, período y ciclo: «Cursando: 1.er año · 2.º cuatrimestre»",
-  "Materias agrupadas por año y período, como el plan de estudios",
-  "Reconoce cuatrimestres, semestres, módulos y ciclos, y la planilla suma Año y Período"
+  "Tablero renovado: encabezado más claro y botones con ícono",
+  "Resumen en una tarjeta con anillo de avance y cuatro indicadores",
+  "Materias con el color de su estado y textos más prolijos"
  ]
 }

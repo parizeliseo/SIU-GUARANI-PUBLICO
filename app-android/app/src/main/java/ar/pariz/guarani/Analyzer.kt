@@ -347,7 +347,7 @@ class Analyzer(private val c: Context, private val prof: Profile) {
         Store.setFlag(c, pid, "lectura_v3", true)
         val total = changes.size + gradeMsgs.size + nuevosEventos.size
         Store.setStatus(c, pid, "${Store.shortNow()} · ${r.pages.size} páginas revisadas · " +
-            if (total == 0) "sin cambios" else "$total novedad(es)")
+            when (total) { 0 -> "sin cambios"; 1 -> "1 novedad"; else -> "$total novedades" })
     }
 
     // ------------------------------------------------------------------ materias

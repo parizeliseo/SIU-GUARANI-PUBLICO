@@ -5,6 +5,22 @@ se instala encima de la anterior y conserva cuentas, datos y ajustes.
 
 ---
 
+## Guaraní al día 2.4 — 11 de diciembre de 2026
+
+**Tablero más claro y profesional**
+- Encabezado reordenado: institución en una línea con ícono, carrera con mejor tamaño, ubicación
+  (año y período), hora de la última lectura y los tres botones con ícono al pie.
+- *Resumen de la carrera* en una sola tarjeta: anillo de avance y los cuatro indicadores
+  (promedio, aprobadas, finales pendientes, en curso) en una grilla, cada uno con su color.
+- Tarjetas con borde fino y sombra suave; cada materia con una franja del color de su estado;
+  «Agendar» con contorno para que la lista de exámenes no pese tanto. Igual en modo oscuro.
+- La barra de secciones ahora marca *Historia* al llegar a esa parte.
+- Textos: «Llamado 01» en lugar de «Llamado: Llamado 01»; «1 novedad» / «3 novedades»; no se
+  repite «Materia» en cada renglón; la ubicación con dos años dice primero el menor.
+- Capturas del manual renovadas.
+
+---
+
 ## Guaraní al día 2.3 — 7 de diciembre de 2026
 
 **Año, período y ciclo de cada materia**

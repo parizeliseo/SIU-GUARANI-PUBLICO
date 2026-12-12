@@ -8,13 +8,13 @@
   --brand:#1F5C4A; --brand-d:#143D31; --brand-l:#E3EFE9; --gold:#F2C14E;
   --ok:#1F7A55; --ok-bg:#E2F2EA; --warn:#9A5B00; --warn-bg:#FBEFD6; --bad:#B3261E; --bad-bg:#FBE4E2;
   --info:#285C8F; --info-bg:#E3EDF7; --idle:#5F5E58; --idle-bg:#ECEBE5;
-  --r:16px; --sh:0 1px 2px rgba(20,30,25,.06),0 4px 14px rgba(20,30,25,.05);
+  --r:18px; --sh:0 1px 2px rgba(20,30,25,.05),0 6px 18px rgba(20,30,25,.05); --bd:rgba(20,30,25,.07);
 }
 @media (prefers-color-scheme: dark){ :root{
   --bg:#141513; --panel:#1F201D; --ink:#ECEBE6; --muted:#A3A29B; --line:#33342F; --soft:#262723;
   --brand:#2A7A62; --brand-d:#173F33; --brand-l:#1E3A30;
   --ok:#6FD3A4; --ok-bg:#1B3A2D; --warn:#F2B455; --warn-bg:#3D2F12; --bad:#F2908A; --bad-bg:#44201D;
-  --info:#8FBDEB; --info-bg:#1C2F44; --idle:#B5B4AD; --idle-bg:#2D2E2A; --sh:none;
+  --info:#8FBDEB; --info-bg:#1C2F44; --idle:#B5B4AD; --idle-bg:#2D2E2A; --sh:none; --bd:rgba(255,255,255,.06);
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Roboto","Segoe UI",sans-serif;font-size:15px;line-height:1.45}
@@ -23,8 +23,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wrap{padding:0 14px 28px;max-width:720px;margin:0 auto}
 
 /* ---------- encabezado: institución y carrera ---------- */
-.hero{background:linear-gradient(160deg,var(--brand) 0%,var(--brand-d) 100%);color:#fff;padding:16px 16px 18px;border-radius:0 0 22px 22px;margin:0 -14px 14px;box-shadow:var(--sh)}
-.hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(155deg,#24684F 0%,var(--brand) 45%,var(--brand-d) 100%);color:#fff;
+  padding:16px 18px 18px;border-radius:0 0 26px 26px;margin:0 -14px 14px;box-shadow:0 8px 24px rgba(20,61,49,.18)}
+.hero:before{content:"";position:absolute;right:-70px;top:-90px;width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(circle,rgba(242,193,78,.16),rgba(242,193,78,0) 70%);pointer-events:none}
+.hero>*{position:relative}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
 .logo{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:.2px;font-size:.92rem;opacity:.95}
 .logo i{width:22px;height:22px;border-radius:7px;background:rgba(255,255,255,.16);position:relative;display:inline-block}
 .logo i:after{content:"";position:absolute;right:4px;bottom:4px;width:7px;height:7px;border-radius:50%;background:var(--gold)}
@@ -37,16 +41,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .acc select option{color:#1B1B19}
 .acc button{background:transparent;border:1px solid rgba(255,255,255,.35);border-radius:11px;padding:8px 12px;font-size:.84rem;color:#fff;white-space:nowrap}
 .lab{font-size:.66rem;letter-spacing:1.1px;text-transform:uppercase;font-weight:700;opacity:.72;margin-top:10px}
-.inst{font-size:1.02rem;font-weight:600;line-height:1.3;margin-top:1px}
-.lab-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.inst{display:flex;align-items:flex-start;gap:7px;font-size:.86rem;font-weight:500;line-height:1.35;opacity:.88}
+.inst svg{flex:none;width:16px;height:16px;margin-top:1px;fill:currentColor;opacity:.8}
+.lab-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
 .lab-row .lab{margin-top:0}
-.cambiar{display:inline-flex;align-items:center;gap:6px;flex:none;font:inherit;font-size:.82rem;font-weight:700;color:#2A2100;
-  background:var(--gold);border:0;border-radius:999px;padding:9px 14px;min-height:38px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.cambiar{display:inline-flex;align-items:center;gap:6px;flex:none;font:inherit;font-size:.8rem;font-weight:700;color:#2A2100;
+  background:var(--gold);border:0;border-radius:999px;padding:8px 14px;min-height:36px;box-shadow:0 2px 8px rgba(0,0,0,.22)}
 .cambiar svg{width:15px;height:15px}
 .cambiar:active{transform:scale(.97)}
-.carr{font-family:"Noto Serif",Georgia,serif;font-size:1.42rem;line-height:1.22;margin-top:1px}
+.carr{font-family:"Noto Serif",Georgia,serif;font-size:1.3rem;line-height:1.25;margin-top:4px;letter-spacing:-.1px;text-wrap:balance}
 .carr.vacia{font-family:inherit;font-size:.92rem;opacity:.85;font-style:italic}
-.hsub{font-size:.8rem;opacity:.82;margin-top:4px}
+.hsub{font-size:.78rem;opacity:.78;margin-top:6px}
 .prog{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:9px;font-size:.8rem;font-weight:600;
   background:var(--gold);color:#3A2A00;padding:9px 16px;box-shadow:0 -2px 10px rgba(0,0,0,.15)}
 .prog i{width:12px;height:12px;border-radius:50%;border:2px solid #3A2A00;border-right-color:transparent;animation:gira .8s linear infinite;flex:none}
@@ -59,9 +64,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hprops-n{font-size:.74rem;opacity:.78;margin-top:8px}
 .hnote .hbtn{display:block;width:100%;margin-top:8px;text-align:left;font:inherit;font-weight:600;font-size:.84rem;padding:9px 12px;border-radius:11px;border:0;background:rgba(255,255,255,.18);color:#fff}
 .hnote{font-size:.78rem;background:rgba(0,0,0,.2);border-radius:10px;padding:7px 10px;margin-top:10px;line-height:1.35}
-.rev{font-size:.78rem;opacity:.85;margin-top:12px}
-.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.acts button{flex:1;min-width:104px;border:0;border-radius:12px;padding:10px 8px;font-size:.86rem;font-weight:600;background:rgba(255,255,255,.15);color:#fff}
+.rev{display:flex;align-items:center;gap:6px;font-size:.76rem;opacity:.8;margin-top:12px}
+.rev:before{content:"";width:6px;height:6px;border-radius:50%;background:#7CE0B0;flex:none}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.14)}
+.acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:14px;padding:10px 4px;
+  font-size:.78rem;font-weight:600;background:rgba(255,255,255,.12);color:#fff;min-height:58px}
+.acts button svg{width:20px;height:20px;fill:currentColor}
 .acts button.main{background:#fff;color:var(--brand-d)}
 .acts button:active{transform:scale(.98)}
 
@@ -79,7 +87,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 section{scroll-margin-top:60px}
 
 /* ---------- tarjetas ---------- */
-.card{background:var(--panel);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.card{background:var(--panel);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:var(--sh);border:1px solid var(--bd)}
 .card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 h2{font-size:1.02rem;margin:0;font-weight:700;letter-spacing:.1px;display:flex;align-items:center;gap:10px}
 h2 .ic{flex:none;width:32px;height:32px;border-radius:10px;background:var(--brand-l);color:var(--brand);display:inline-flex;align-items:center;justify-content:center}
@@ -116,6 +124,26 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
 @media (prefers-color-scheme: dark){ .sim-r{color:#CDEBDD} }
 .sim-r.mal{background:var(--bad-bg);color:var(--bad)}
 .sim-r.bien{background:var(--ok-bg);color:var(--ok)}
+
+/* ---------- resumen: anillo de avance y cuatro indicadores ---------- */
+.resu-top{display:flex;align-items:center;gap:16px}
+.ring{flex:none;width:88px;height:88px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .fondo{fill:none;stroke:var(--idle-bg);stroke-width:9}
+.ring .val{fill:none;stroke:var(--brand);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+@media (prefers-color-scheme: dark){ .ring .val{stroke:#6FD3A4} }
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.08rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.resu-top .k{font-size:.76rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.7px}
+.resu-top .t{font-size:1.04rem;font-weight:700;line-height:1.3;margin-top:3px}
+.resu-top .s{font-size:.78rem;color:var(--muted);margin-top:3px;line-height:1.35}
+.stats{display:grid;grid-template-columns:1fr 1fr;margin-top:16px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.st{padding:12px 13px;min-width:0;border-top:1px solid var(--line)}
+.st:nth-child(-n+2){border-top:0}
+.st:nth-child(2n){border-left:1px solid var(--line)}
+.st .k{display:flex;align-items:center;gap:6px;font-size:.74rem;color:var(--muted);font-weight:600}
+.st .k i{width:8px;height:8px;border-radius:50%;flex:none}
+.st .v{font-size:1.55rem;font-weight:800;line-height:1.15;margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+.st .s{font-size:.72rem;color:var(--muted);margin-top:2px;line-height:1.3}
 
 /* ---------- indicadores ---------- */
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
@@ -180,7 +208,14 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
 .hmov .hn{flex:none;font-weight:700;font-size:1rem;min-width:2em;text-align:right}
 .hmov.neg .hn,.hmov.neg .hm span{color:var(--bad)}
 .btn.mas{width:100%;margin-top:8px}
-.mat{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+.mat{display:flex;gap:10px;align-items:flex-start;padding:11px 0 11px 12px;border-top:1px solid var(--line);position:relative}
+.mat:before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:3px;border-radius:3px;background:var(--idle-bg)}
+.mat.e-aprobada:before,.mat.e-promocionada:before{background:var(--ok)}
+.mat.e-en_curso:before{background:var(--info)}
+.mat.e-regular:before{background:var(--warn)}
+.mat.e-desaprobada:before,.mat.e-libre:before,.mat.e-ausente:before{background:var(--bad)}
+.btn.sec{background:transparent;border-color:var(--brand);color:var(--brand)}
+@media (prefers-color-scheme: dark){ .btn.sec{border-color:#6FD3A4;color:#9FDCC3} }
 .mat-m{flex:1;min-width:0}.mat-n{font-weight:600;line-height:1.28;overflow-wrap:anywhere}
 .ubic{display:inline-flex;align-items:center;gap:7px;margin-top:9px;font-size:.84rem;font-weight:600;background:rgba(255,255,255,.14);
   border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:6px 11px;line-height:1.3}
@@ -248,8 +283,7 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
       <select id="acc" aria-label="Cuenta" onchange="Android.setActive(this.value)"></select>
       <button onclick="Android.newAccount()">+ Cuenta</button>
     </div>
-    <div class="lab">Institución</div>
-    <div class="inst" id="inst"></div>
+    <div class="inst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg><span id="inst"></span></div>
     <div class="lab-row"><div class="lab">Carrera</div>
       <button class="cambiar" id="cambiar" onclick="try{Android.elegirCarrera()}catch(e){}" aria-label="Cambiar de carrera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>Cambiar carrera</button></div>
     <div class="carr" id="carr"></div>
@@ -258,9 +292,9 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     <div class="hnote" id="multi" hidden></div>
     <div class="rev" id="rev"></div>
     <div class="acts">
-      <button class="main" onclick="Android.checkNow()">Actualizar</button>
-      <button onclick="Android.share('')">Compartir notas</button>
-      <button onclick="Android.openGuarani()">Abrir Guaraní</button>
+      <button class="main" onclick="Android.checkNow()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>Actualizar</button>
+      <button onclick="Android.share('')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A3 3 0 1 0 6 15c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08z"/></svg>Compartir notas</button>
+      <button onclick="Android.openGuarani()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>Abrir Guaraní</button>
     </div>
   </header>
 
@@ -278,8 +312,10 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     <button data-to="docs">Documentos <b id="j-docs">0</b></button>
   </nav>
 
-  <section id="resumen"><div class="sec-t">Resumen de la carrera</div>
-  <div class="kpis" id="kpis"></div></section>
+  <section class="card" id="resumen">
+    <div class="card-h"><h2><span class="ic" data-ico="school"></span>Resumen de la carrera</h2></div>
+    <div id="kpis"></div>
+  </section>
 
   <section class="card" id="rend" hidden>
     <div class="card-h"><h2><span class="ic" data-ico="chart"></span>Evolución de tus notas</h2></div>
@@ -421,19 +457,32 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     if(opt&&opt.bar!==undefined){ var b=el('div','bar'); var i=el('i'); i.style.width=Math.max(0,Math.min(100,opt.bar))+'%'; b.appendChild(i); d.appendChild(b); }
     if(s) d.appendChild(el('div','s',s)); return d; }
 
+  function stat(k,v,s,color){ var d=el('div','st'), h=el('div','k'); if(color){ var i=el('i'); i.style.background=color; h.appendChild(i); }
+    h.appendChild(document.createTextNode(k)); d.appendChild(h); d.appendChild(el('div','v',v)); if(s) d.appendChild(el('div','s',s)); return d; }
+  function anillo(pct){ var R=38, C=2*Math.PI*R, p=Math.max(0,Math.min(100,Number(pct)||0));
+    var w=el('div','ring'); w.innerHTML='<svg viewBox="0 0 88 88" aria-hidden="true"><circle class="fondo" cx="44" cy="44" r="'+R+'"/>'+
+      '<circle class="val" cx="44" cy="44" r="'+R+'" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-p/100)).toFixed(1)+'"/></svg>';
+    w.appendChild(el('b',null,num(p,p>=99.95||p===Math.round(p)?0:1)+'%')); w.setAttribute('role','img'); w.setAttribute('aria-label','Avance '+num(p,1)+' por ciento'); return w; }
+
   function indicadores(r,mats){
     var k=clear($('kpis'));
+    var ap0=mats.filter(function(m){ var c=cat(m); return c==='aprobada'||c==='promocionada'; }).length;
+    var hayAv=r.avance_pct!==undefined&&r.avance_pct!==null, top=el('div','resu-top');
+    if(hayAv) top.appendChild(anillo(r.avance_pct));
+    var tx=el('div'); tx.appendChild(el('div','k','Avance de la carrera'));
+    tx.appendChild(el('div','t',hayAv?(r.avance_origen==='plan'&&mats.length?(ap0+' de '+mats.length+' materias aprobadas'):num(r.avance_pct,1)+' % de la carrera'):(ap0+' materias aprobadas')));
+    tx.appendChild(el('div','s',hayAv?(r.avance_origen==='plan'&&mats.length?'Según tu plan de estudios':'Según informa Guaraní'):'Guaraní todavía no informa el avance'));
+    top.appendChild(tx); k.appendChild(top);
+    var g=el('div','stats'); k.appendChild(g); k=g;
     var ap=mats.filter(function(m){ var c=cat(m); return c==='aprobada'||c==='promocionada'; }).length;
     var reg=mats.filter(function(m){ return cat(m)==='regular'; }).length;
     var cur=mats.filter(function(m){ return cat(m)==='en_curso'; }).length;
     var conPlan=r.avance_origen==='plan'&&mats.length;
-    if(r.avance_pct!==undefined&&r.avance_pct!==null)
-      k.appendChild(kpi('Avance de la carrera',num(r.avance_pct,1)+' %',conPlan?(ap+' de '+mats.length+' actividades del plan aprobadas'):'Según informa Guaraní',{wide:true,bar:Number(r.avance_pct)}));
-    k.appendChild(kpi('Promedio',r.promedio===undefined||r.promedio===null?'—':num(r.promedio,2),
-      r.promedio===undefined||r.promedio===null?'Sin notas numéricas todavía':(r.promedio_origen==='guarani'?'Informado por Guaraní':'Calculado con tus aprobadas, sin aplazos')));
-    k.appendChild(kpi('Aprobadas',String(ap),conPlan?('de '+mats.length+' del plan'):'por examen, promoción o equivalencia'));
-    k.appendChild(kpi('Finales pendientes',String(reg),'regulares sin rendir'));
-    k.appendChild(kpi('En curso',String(cur),'este período'));
+    k.appendChild(stat('Promedio',r.promedio===undefined||r.promedio===null?'—':num(r.promedio,2),
+      r.promedio===undefined||r.promedio===null?'Sin notas todavía':(r.promedio_origen==='guarani'?'Informado por Guaraní':'Con tus aprobadas, sin aplazos'),'var(--gold)'));
+    k.appendChild(stat('Aprobadas',String(ap),conPlan?('de '+mats.length+' del plan'):'examen, promoción o equivalencia','var(--ok)'));
+    k.appendChild(stat('Finales pendientes',String(reg),reg===1?'regular sin rendir':'regulares sin rendir','var(--warn)'));
+    k.appendChild(stat('En curso',String(cur),'este período','var(--info)'));
   }
 
   // ---------- Evolución de notas y simulador ----------
@@ -498,7 +547,7 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     m.appendChild(el('div','ev-t',ev.evento||ev.materia||'Examen'));
     var det=[]; if(d) det.push(DIA[d.getDay()]+' '+corta(ev.fecha)); if(ev.hora) det.push(ev.hora+' h'); if(ev.detalle) det.push(ev.detalle);
     m.appendChild(el('div','ev-d',det.join(' · '))); row.appendChild(m);
-    var b=el('button','btn pri','Agendar'); b.onclick=function(){ A('calendar',JSON.stringify(ev)); }; row.appendChild(b);
+    var b=el('button','btn sec','Agendar'); b.onclick=function(){ A('calendar',JSON.stringify(ev)); }; row.appendChild(b);
     return row;
   }
 
@@ -568,12 +617,14 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     if(!ahora.length){ lista=con.filter(function(m){ return cat(m)==='pendiente'; }).sort(function(a,b){ return claveUbic(a)-claveUbic(b); }).slice(0,1); titulo='Próximo en el plan'; }
     if(!lista.length){ u.hidden=true; return; }
     var cuenta={}; lista.forEach(function(m){ var k=ubicTxt(m); if(k) cuenta[k]=(cuenta[k]||0)+1; });
-    var ks=Object.keys(cuenta).sort(function(a,b){ return cuenta[b]-cuenta[a]; }); if(!ks.length){ u.hidden=true; return; }
+    var orden={}; lista.forEach(function(m){ var k=ubicTxt(m); if(k&&orden[k]===undefined) orden[k]=claveUbic(m); });
+    var ks=Object.keys(cuenta).sort(function(a,b){ return cuenta[b]-cuenta[a]||orden[a]-orden[b]; }); if(!ks.length){ u.hidden=true; return; }
+    var dos=ks.slice(0,2).sort(function(a,b){ return orden[a]-orden[b]; });
     // Cuánto del año (o ciclo) ya está aprobado.
     var ref=lista.filter(function(m){ return ubicTxt(m)===ks[0]; })[0], del=con.filter(function(m){ return m.anio===ref.anio; });
     var apr=del.filter(function(m){ return /aprobada|promocionada/.test(cat(m)); }).length;
     clear(u); u.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
-    var t=el('div',null,titulo+': '+ks.slice(0,2).join(' y '));
+    var t=el('div',null,titulo+': '+dos.join(' y '));
     if(ref.anio&&del.length>1) t.appendChild(el('small',null,apr+' de '+del.length+' materias '+(/^[1-9]$/.test(ref.anio)?'del '+anioTxt(ref.anio):'de '+ref.anio)+' aprobadas'));
     u.appendChild(t); u.hidden=false;
   }
@@ -599,8 +650,8 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
       if(st.vista==='anio'){ var k=ubicTxt(m)||'Sin año ni período en el plan';
         if(k!==grupo){ grupo=k; var del=vis.filter(function(x){ return (ubicTxt(x)||'Sin año ni período en el plan')===k; });
           var h=el('div','grp-h',k); h.appendChild(el('span',null,del.filter(function(x){ return /aprobada|promocionada/.test(cat(x)); }).length+' de '+del.length+' aprobadas')); l.appendChild(h); } }
-      var row=el('div','mat'); var a=el('div','mat-m'); a.appendChild(el('div','mat-n',m.materia));
-      var meta=[]; if(m.codigo) meta.push(m.codigo); if(m.tipo) meta.push(m.tipo); if(st.vista!=='anio'&&ubicTxt(m)) meta.push(ubicTxt(m));
+      var row=el('div','mat e-'+c); var a=el('div','mat-m'); a.appendChild(el('div','mat-n',m.materia));
+      var meta=[]; if(m.codigo) meta.push(m.codigo); if(m.tipo&&!/^(materia|asignatura|actividad)$/i.test(m.tipo.trim())) meta.push(m.tipo); if(st.vista!=='anio'&&ubicTxt(m)) meta.push(ubicTxt(m));
       if(m.fecha&&c!=='pendiente') meta.push(corta(m.fecha));
       if(meta.length) a.appendChild(el('div','mat-c',meta.join(' · ')));
       if(m.detalle) a.appendChild(el('div','mat-d',m.detalle));
@@ -698,7 +749,7 @@ h2 .ic svg{width:18px;height:18px;fill:currentColor}
     var t=$(b.getAttribute('data-to')); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); }; });
   function marcar(){
     var y=window.scrollY+80, act='resumen';
-    ['resumen','fechas','materias','novedades','docs'].forEach(function(id){ var e=$(id); if(e&&!e.hidden&&e.offsetTop<=y) act=id; });
+    ['resumen','fechas','materias','hist','novedades','docs'].forEach(function(id){ var e=$(id); if(e&&!e.hidden&&e.offsetTop<=y) act=id; });
     jump.querySelectorAll('button').forEach(function(b){ var on=b.getAttribute('data-to')===act; b.classList.toggle('on',on);
       if(on&&b.scrollIntoViewIfNeeded) b.scrollIntoViewIfNeeded(false); });
     jump.classList.toggle('sombra', jump.getBoundingClientRect().top<=0 && window.scrollY>40);

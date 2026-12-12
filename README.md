@@ -44,7 +44,7 @@ y te avisa al celular cuando se carga una nota, se abre una inscripción o cambi
 
 | Archivo | Qué es |
 |---|---|
-| [`publicado/Guarani-al-dia-2.3.apk`](publicado/Guarani-al-dia-2.3.apk) | La aplicación, lista para instalar (Android 8.0 o más nuevo). |
+| [`publicado/Guarani-al-dia-2.4.apk`](publicado/Guarani-al-dia-2.4.apk) | La aplicación, lista para instalar (Android 8.0 o más nuevo). |
 | [`publicado/Manual-Guarani-al-dia.pdf`](publicado/Manual-Guarani-al-dia.pdf) | **Manual de uso completo** (26 páginas, con capturas): instalación, cuentas, avisos, exámenes y calendario, PDF, sesión, ajustes y problemas frecuentes. También se puede [leer en línea](docs/manual/MANUAL.md). |
 
 Descargá el `.apk` en el celular, abrilo desde *Archivos* y permití la instalación desde esta
@@ -60,10 +60,10 @@ comprobar que el archivo no fue modificado:
 |---|---|
 | Paquete | `ar.pariz.guarani` |
 | Huella SHA-256 del certificado de firma | `16:1D:A6:D1:3E:D4:D2:22:A5:DB:7E:7E:C8:6C:C1:1B:E3:9B:2E:41:CA:24:14:46:FA:3E:B1:72:D2:C2:54:AD` |
-| SHA-256 de `Guarani-al-dia-2.3.apk` | `d755b5b03e76ec5a81a22d661f12ce236793beb9ebc99ed46271a595b7d1007f` |
+| SHA-256 de `Guarani-al-dia-2.4.apk` | `4d785c3eeade115d8b50e14c9267919d58a3aa2ab5777d10c2d78ed454397b06` |
 
-- **En una computadora:** `sha256sum Guarani-al-dia-2.3.apk` (Linux/macOS) o
-  `Get-FileHash Guarani-al-dia-2.3.apk` (Windows) tiene que dar el valor de la tabla. Con las
+- **En una computadora:** `sha256sum Guarani-al-dia-2.4.apk` (Linux/macOS) o
+  `Get-FileHash Guarani-al-dia-2.4.apk` (Windows) tiene que dar el valor de la tabla. Con las
   herramientas de Android, `apksigner verify --print-certs` muestra la huella del certificado.
 - **En el teléfono:** si ya tenés instalada una versión anterior, Android **solo acepta la
   actualización si la firma coincide**. Un APK alterado no se instala encima.

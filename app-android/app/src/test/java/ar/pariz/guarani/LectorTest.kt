@@ -136,7 +136,7 @@ class LectorTest {
         val a = ev.first { it.materia == "Álgebra y Geometría" }
         assertEquals("2027-12-15" to "18:00", a.fecha to a.hora)
         assertEquals("Examen: Álgebra y Geometría", a.titulo)
-        assertTrue(a.detalle.contains("Llamado: Llamado 01") && a.detalle.contains("Lugar: Aula 12"))
+        assertTrue(a.detalle.contains("Llamado 01") && !a.detalle.contains("Llamado: Llamado") && a.detalle.contains("Lugar: Aula 12"))
         assertEquals(listOf("2027-05-27", "2027-12-15"), ev.map { it.fecha })
     }
 

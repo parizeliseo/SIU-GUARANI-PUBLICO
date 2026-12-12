@@ -158,11 +158,12 @@ Es el resumen de tu carrera, de arriba hacia abajo:
   2.º cuatrimestre* (el año y período de las materias que cursás ahora) y cuántas materias de ese
   año ya aprobaste. Si no estás cursando nada, dice lo *Próximo en el plan*. Después, cuándo se
   actualizó por última vez.
-- **Botones:** *Actualizar* lee Guaraní en el momento (también podés **deslizar hacia abajo**);
+- **Botones** (con ícono, al pie del encabezado): *Actualizar* lee Guaraní en el momento (también podés **deslizar hacia abajo**);
   *Compartir notas* manda tus calificaciones por WhatsApp, mail, etc.; *Abrir Guaraní* va al
   sitio.
-- **Indicadores:** avance de la carrera (materias aprobadas sobre el total del plan, con barra),
-  promedio, aprobadas, finales pendientes y materias en curso. Debajo de cada número dice de
+- **Resumen de la carrera:** un anillo con el **avance** (materias aprobadas sobre el total del
+  plan) y, debajo, cuatro indicadores: **promedio**, **aprobadas**, **finales pendientes** y
+  **en curso**, cada uno con su color. Debajo de cada número dice de
   dónde sale: por ejemplo, si el promedio lo informa Guaraní o lo calcula la app con tus notas
   aprobadas.
 - **Materias por año y período:** en *Materias y calificaciones*, tocá **Por año y período** y la

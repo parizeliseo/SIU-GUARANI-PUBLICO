@@ -432,7 +432,8 @@ object Lector {
                     val det = t.head.indices.filter { it != a && it != f && it != est }.mapNotNull { i ->
                         val k = norm(t.head[i])
                         if (Regex("llamado|mesa|turno|ubicacion|lugar|aula|evaluac|descripcion|instancia|tipo").containsMatchIn(k) && !vacio(cel(r, i)))
-                            "${t.head[i].trim()}: ${cel(r, i)}" else null
+                            // «Llamado 01» ya dice que es un llamado: no se repite el rótulo («Llamado: Llamado 01»).
+                            (if (norm(cel(r, i)).startsWith(k.trim().substringBefore(' '))) cel(r, i) else "${t.head[i].trim()}: ${cel(r, i)}") else null
                     }.joinToString(" · ")
                     val tipo = if (esExamen) "examen" else "evaluacion"
                     add(Evento(iso, hora(cel(r, f)) ?: hora(cel(r, ho)), (if (esExamen) "Examen: " else "Evaluación: ") + nombre, tipo, nombre, det))
