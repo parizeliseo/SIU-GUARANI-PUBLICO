@@ -33,6 +33,8 @@ y te avisa al celular cuando se carga una nota, se abre una inscripción o cambi
 - **Widget** para la pantalla de inicio y **atajos** en el ícono (revisar ahora, tablero, Guaraní).
 - **Exportar** tus notas a una planilla para Excel o Google Sheets.
 - **Silencio de noche** opcional y **tema** claro, oscuro o el del teléfono.
+- **Revisa todos los días si hay una versión nueva** y avisa con una notificación (con un
+  recordatorio diario hasta que actualices).
 - **Se actualiza sola** desde este repositorio (desde la 2.1): baja la versión nueva, comprueba que
   el archivo sea el original (SHA-256 y firma) y la instala en segundo plano. En Android 12+ sin
   tocar nada; en Android 8 a 11, con un toque.
@@ -44,7 +46,7 @@ y te avisa al celular cuando se carga una nota, se abre una inscripción o cambi
 
 | Archivo | Qué es |
 |---|---|
-| [`publicado/Guarani-al-dia-2.4.apk`](publicado/Guarani-al-dia-2.4.apk) | La aplicación, lista para instalar (Android 8.0 o más nuevo). |
+| [`publicado/Guarani-al-dia-2.5.apk`](publicado/Guarani-al-dia-2.5.apk) | La aplicación, lista para instalar (Android 8.0 o más nuevo). |
 | [`publicado/Manual-Guarani-al-dia.pdf`](publicado/Manual-Guarani-al-dia.pdf) | **Manual de uso completo** (26 páginas, con capturas): instalación, cuentas, avisos, exámenes y calendario, PDF, sesión, ajustes y problemas frecuentes. También se puede [leer en línea](docs/manual/MANUAL.md). |
 
 Descargá el `.apk` en el celular, abrilo desde *Archivos* y permití la instalación desde esta
@@ -60,10 +62,10 @@ comprobar que el archivo no fue modificado:
 |---|---|
 | Paquete | `ar.pariz.guarani` |
 | Huella SHA-256 del certificado de firma | `16:1D:A6:D1:3E:D4:D2:22:A5:DB:7E:7E:C8:6C:C1:1B:E3:9B:2E:41:CA:24:14:46:FA:3E:B1:72:D2:C2:54:AD` |
-| SHA-256 de `Guarani-al-dia-2.4.apk` | `4d785c3eeade115d8b50e14c9267919d58a3aa2ab5777d10c2d78ed454397b06` |
+| SHA-256 de `Guarani-al-dia-2.5.apk` | `61066e8666709c8a771dfe0c662e4ca708ac00a583c13e9c65cf8b61ab7d1376` |
 
-- **En una computadora:** `sha256sum Guarani-al-dia-2.4.apk` (Linux/macOS) o
-  `Get-FileHash Guarani-al-dia-2.4.apk` (Windows) tiene que dar el valor de la tabla. Con las
+- **En una computadora:** `sha256sum Guarani-al-dia-2.5.apk` (Linux/macOS) o
+  `Get-FileHash Guarani-al-dia-2.5.apk` (Windows) tiene que dar el valor de la tabla. Con las
   herramientas de Android, `apksigner verify --print-certs` muestra la huella del certificado.
 - **En el teléfono:** si ya tenés instalada una versión anterior, Android **solo acepta la
   actualización si la firma coincide**. Un APK alterado no se instala encima.
@@ -294,7 +296,7 @@ la tuya el tablero no muestra algo, los avisos de cambios siguen funcionando.
 | `…/Store.kt`, `Config.kt` | Datos de cada cuenta, fotos de cada página y ajustes generales. |
 | `app-android/app/src/main/assets/dashboard.html`, `menu.html` | El tablero y la pestaña Menú. |
 | `docs/manual/` | El manual: texto (`MANUAL.md`), capturas (`capturas.js`) y generador del PDF (`generar.py`). |
-| `app-android/app/src/test/` | 91 pruebas: lectura de cada reporte (`LectorTest`), recorrido completo con avisos, sonido, recordatorios y datos de versiones anteriores (`FlujoTest`), pantallas, calendario y compartir (`PantallaTest`), avisos por tema (`AnalyzerTest`), inscripciones por materia (`HabilitacionesTest`), seguridad (`SeguridadTest`), cifrado de la contraseña (`BovedaTest`), almacenamiento (`StoreTest`) reglas de lectura (`ReglasTest`), menú completo (`MenuTest`), widget, planilla, silencio, tema y atajos (`NovedadesTest`), propuestas y destino de los avisos (`PropuestaTest`), actualizaciones (`ActualizadorTest`), historia con filtros, sub-secciones y nombres de propuestas (`TodoTest`), el botón para cambiar de carrera (`CarreraTest`), y año y período de cada materia (`AnioTest`). |
+| `app-android/app/src/test/` | 96 pruebas: lectura de cada reporte (`LectorTest`), recorrido completo con avisos, sonido, recordatorios y datos de versiones anteriores (`FlujoTest`), pantallas, calendario y compartir (`PantallaTest`), avisos por tema (`AnalyzerTest`), inscripciones por materia (`HabilitacionesTest`), seguridad (`SeguridadTest`), cifrado de la contraseña (`BovedaTest`), almacenamiento (`StoreTest`) reglas de lectura (`ReglasTest`), menú completo (`MenuTest`), widget, planilla, silencio, tema y atajos (`NovedadesTest`), propuestas y destino de los avisos (`PropuestaTest`), actualizaciones (`ActualizadorTest`), historia con filtros, sub-secciones y nombres de propuestas (`TodoTest`), el botón para cambiar de carrera (`CarreraTest`), y año y período de cada materia (`AnioTest`). |
 | `app-android/app/src/test/guarani/` | Páginas de prueba armadas según la documentación del SIU, y `probar.js`, que les corre el mismo JavaScript que la app usa dentro de Guaraní. |
 
 Paquete `ar.pariz.guarani`, minSdk 26, targetSdk 36 (Android 16), compileSdk 37, Android Gradle Plugin 9.5 con Kotlin incorporado, Gradle 9.9.

@@ -39,6 +39,11 @@ object Actualizador {
     /** Un intento automático por versión cada este tiempo (si falló, se reintenta después). */
     private const val REINTENTO_MS = 6 * 60 * 60_000L
     const val ACCION_ESTADO = "ar.pariz.guarani.ESTADO_INSTALACION"
+    /** Número fijo del aviso de versión nueva: el recordatorio de cada día reemplaza al anterior, no se amontonan. */
+    const val NOTIF_ID = 77
+    /** Si la versión nueva sigue sin instalarse, se vuelve a avisar una vez por día. */
+    private const val RECORDAR_MS = 22 * 60 * 60_000L
+
     /** La pantalla de la app está a la vista: no se instala solo (se cerraría en la cara del usuario). */
     @Volatile var appVisible = false
     private const val MAX_BYTES = 60L * 1024 * 1024
@@ -114,13 +119,24 @@ object Actualizador {
         val v = parse(bajarTexto(URL_VERSION)) ?: throw IllegalStateException("version.json no válido")
         p(c).edit().putString("ultima", v.json().toString()).putLong("consulta", System.currentTimeMillis()).apply()
         if (v.code <= codigoInstalado(c)) return null
-        if (p(c).getLong("avisada", 0L) != v.code) {
-            p(c).edit().putLong("avisada", v.code).apply()
-            Notifier.notify(c, Notifier.CH_APP, "Nueva versión de Guaraní al día: ${v.nombre}",
-                v.novedades.firstOrNull() ?: "Tocá para actualizar.",
-                listOf("Versión ${v.nombre} (tenés la ${nombreInstalado(c)})") + v.novedades.take(5), tab = "dash", ir = "actualizacion")
-        }
+        avisar(c, v)
         return v
+    }
+
+    /**
+     * Notificación de versión nueva: la primera vez que aparece y, mientras no se instale, otra vez por día
+     * (reemplazando a la anterior). Con el botón «Actualizar ahora».
+     */
+    fun avisar(c: Context, v: Version, ahora: Long = System.currentTimeMillis()) {
+        val pr = p(c)
+        val nueva = pr.getLong("avisada", 0L) != v.code
+        if (!nueva && ahora - pr.getLong("avisada_ms", 0L) < RECORDAR_MS) return
+        pr.edit().putLong("avisada", v.code).putLong("avisada_ms", ahora).apply()
+        val titulo = if (nueva) "Nueva versión de Guaraní al día: ${v.nombre}" else "Guaraní al día ${v.nombre} está disponible"
+        val texto = if (nueva) v.novedades.firstOrNull() ?: "Tocá para actualizar." else "Todavía tenés la ${nombreInstalado(c)}. Tocá para actualizar."
+        Notifier.notify(c, Notifier.CH_APP, titulo, texto,
+            listOf("Versión ${v.nombre} (tenés la ${nombreInstalado(c)})") + v.novedades.take(5), tab = "dash", ir = "actualizacion",
+            acciones = listOf(Notifier.Accion("Actualizar ahora", "actualizar", v.nombre)), idFijo = NOTIF_ID)
     }
 
     /** Baja el APK a la caché, comprueba tamaño y SHA-256. [progreso] recibe 0..100. */
@@ -204,6 +220,7 @@ object Actualizador {
         val pr = p(c)
         if (pr.getLong("festejada", 0L) == instalada) return
         pr.edit().putLong("festejada", instalada).putString("estado", "").apply()
+        runCatching { androidx.core.app.NotificationManagerCompat.from(c).cancel(NOTIF_ID) }
         val v = pr.getString("ultima", null)?.let { parse(it) }?.takeIf { it.code == instalada }
         Notifier.notify(c, Notifier.CH_APP, "Guaraní al día se actualizó a la ${nombreInstalado(c)}",
             v?.novedades?.firstOrNull() ?: "Ya tenés la versión nueva.", v?.novedades?.take(5).orEmpty(), tab = "dash")

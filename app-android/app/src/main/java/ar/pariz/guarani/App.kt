@@ -13,6 +13,7 @@ class App : Application() {
         runCatching { Profiles.all(this).forEach { Store.ensureSeed(this, it.id) } }
         runCatching { Scheduler.schedule(this, replace = false) }
         runCatching { Scheduler.keepAlive(this) }
+        runCatching { Scheduler.actualizaciones(this) }
         runCatching { WatchService.sync(this) }
     }
 }

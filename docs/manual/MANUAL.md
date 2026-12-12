@@ -826,8 +826,14 @@ los datos se copian de un teléfono a otro.
 
 ## 19. Actualizar y desinstalar
 
-**Desde la 2.1, la app se actualiza sola.** Cada 6 horas consulta su repositorio de GitHub. Si hay
-una versión nueva, en la próxima revisión en segundo plano la baja, **comprueba que sea el archivo
+**Todos los días revisa si hay una versión nueva** (desde la 2.5, aunque no tengas cuenta cargada
+o la revisión de Guaraní esté en pausa; si en ese momento no hay internet, lo reintenta más tarde).
+Si la hay, llega la notificación **«Nueva versión de Guaraní al día: …»** con las novedades y el
+botón **Actualizar ahora**. Mientras no actualices, la app te lo **recuerda una vez por día**
+(«Guaraní al día … está disponible»), reemplazando el aviso anterior para que no se amontonen.
+
+**Desde la 2.1, la app además se actualiza sola.** Cuando encuentra una versión nueva, en segundo
+plano la baja, **comprueba que sea el archivo
 original** (suma SHA-256 publicada en el repositorio y la misma firma de siempre) y la instala
 cuando no estás usando la app:
 

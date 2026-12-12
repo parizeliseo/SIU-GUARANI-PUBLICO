@@ -36,6 +36,18 @@ object Scheduler {
         WorkManager.getInstance(c).enqueueUniqueWork(NOW + (pid ?: ""), ExistingWorkPolicy.KEEP, req)
     }
 
+    // ----- Versiones nuevas de la app -----
+    private const val ACTUALIZACION = "guarani-actualizacion"
+
+    /** Una vez por día (aunque no haya cuenta): busca una versión nueva, avisa y, si se puede, la instala. */
+    fun actualizaciones(c: Context) {
+        val req = PeriodicWorkRequestBuilder<ActualizacionWorker>(24, TimeUnit.HOURS, 4, TimeUnit.HOURS)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.MINUTES)
+            .build()
+        WorkManager.getInstance(c).enqueueUniquePeriodicWork(ACTUALIZACION, ExistingPeriodicWorkPolicy.KEEP, req)
+    }
+
     // ----- Sesión abierta -----
     private const val KA_TAG = "guarani-keepalive"
 

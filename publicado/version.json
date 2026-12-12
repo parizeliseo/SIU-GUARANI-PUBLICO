@@ -1,13 +1,13 @@
 {
- "versionCode": 19,
- "versionName": "2.4",
- "apk": "https://raw.githubusercontent.com/parizeliseo/SIU-GUARANI-PUBLICO/main/publicado/Guarani-al-dia-2.4.apk",
- "sha256": "4d785c3eeade115d8b50e14c9267919d58a3aa2ab5777d10c2d78ed454397b06",
- "tamano": 7288153,
+ "versionCode": 20,
+ "versionName": "2.5",
+ "apk": "https://raw.githubusercontent.com/parizeliseo/SIU-GUARANI-PUBLICO/main/publicado/Guarani-al-dia-2.5.apk",
+ "sha256": "61066e8666709c8a771dfe0c662e4ca708ac00a583c13e9c65cf8b61ab7d1376",
+ "tamano": 7289469,
  "fecha": "2026-12-12",
  "novedades": [
-  "Tablero renovado: encabezado más claro y botones con ícono",
-  "Resumen en una tarjeta con anillo de avance y cuatro indicadores",
-  "Materias con el color de su estado y textos más prolijos"
+  "Revisa todos los días si hay una versión nueva y te avisa",
+  "Botón «Actualizar ahora» en la notificación y recordatorio diario",
+  "Funciona aunque no tengas cuenta cargada o la revisión esté en pausa"
  ]
 }

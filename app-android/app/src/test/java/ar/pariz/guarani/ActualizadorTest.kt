@@ -120,6 +120,56 @@ class ActualizadorTest {
         assertEquals(1, shadowOf(nm).allNotifications.size)
     }
 
+    private fun titulos() = shadowOf(nm).allNotifications.map { it.extras.getCharSequence(Notification.EXTRA_TITLE).toString() }
+
+    @Test fun recuerdaCadaDiaMientrasNoSeActualiza() {
+        val v = Actualizador.parse(json(9999))!!
+        val t0 = 1_800_000_000_000L
+        Actualizador.avisar(c, v, t0)
+        assertEquals(listOf("Nueva versión de Guaraní al día: 9.9"), titulos())
+        // El mismo día no insiste.
+        Actualizador.avisar(c, v, t0 + 3 * 3_600_000L)
+        assertEquals(1, titulos().size)
+        // Al otro día lo recuerda, reemplazando al aviso anterior (no se amontonan).
+        Actualizador.avisar(c, v, t0 + 24 * 3_600_000L)
+        assertEquals(listOf("Guaraní al día 9.9 está disponible"), titulos())
+        val n = shadowOf(nm).allNotifications.single()
+        assertEquals("Actualizar ahora", n.actions.single().title.toString())
+        assertEquals(Actualizador.NOTIF_ID, shadowOf(nm).activeNotifications.single().id)
+    }
+
+    @Test fun laRevisionDiariaAvisaAunqueNoHayaCuenta() {
+        assertTrue(Profiles.all(c).isEmpty())
+        Actualizador.bajarTexto = { json(9999) }
+        Actualizador.instalarCon = { _, _, _, _ -> }
+        Actualizador.bajarArchivo = { contenido.inputStream() to contenido.size.toLong() }
+        val w = androidx.work.testing.TestListenableWorkerBuilder<ActualizacionWorker>(c).build()
+        val r = kotlinx.coroutines.runBlocking { w.doWork() }
+        assertEquals(androidx.work.ListenableWorker.Result.success(), r)
+        assertEquals(listOf("Nueva versión de Guaraní al día: 9.9"), titulos())
+    }
+
+    @Test fun laRevisionDiariaReintentaSinInternet() {
+        Actualizador.bajarTexto = { throw java.io.IOException("sin red") }
+        val w = androidx.work.testing.TestListenableWorkerBuilder<ActualizacionWorker>(c).build()
+        assertEquals(androidx.work.ListenableWorker.Result.retry(), kotlinx.coroutines.runBlocking { w.doWork() })
+        assertTrue(titulos().isEmpty())
+    }
+
+    @Test fun conLaVersionAlDiaNoAvisa() {
+        Actualizador.bajarTexto = { json(1) }
+        assertNull(Actualizador.buscar(c, ahora = true))
+        assertTrue(titulos().isEmpty())
+    }
+
+    @Test fun laTareaDiariaQuedaProgramadaSinCuenta() {
+        androidx.work.testing.WorkManagerTestInitHelper.initializeTestWorkManager(c, androidx.work.Configuration.Builder().build())
+        Scheduler.actualizaciones(c)
+        val infos = androidx.work.WorkManager.getInstance(c).getWorkInfosForUniqueWork("guarani-actualizacion").get()
+        assertEquals(1, infos.size)
+        assertEquals(24 * 3_600_000L, infos[0].periodicityInfo!!.repeatIntervalMillis)
+    }
+
     @Test fun despuesDeActualizarseAvisaUnaSolaVez() {
         Actualizador.alActualizarse(c); Actualizador.alActualizarse(c)
         val n = shadowOf(nm).allNotifications.single()

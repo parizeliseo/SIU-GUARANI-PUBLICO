@@ -177,7 +177,7 @@
                     android:textSize="15sp" android:textColor="@color/fg" android:text="Versión instalada"/>
                 <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/setAutoUpd" style="@style/Interruptor"
                     android:text="Buscar versiones nuevas solo"/>
-                <TextView style="@style/InterruptorAyuda" android:text="La app consulta su repositorio de GitHub cada 6 horas y te avisa si hay una versión nueva."/>
+                <TextView style="@style/InterruptorAyuda" android:text="Todos los días la app consulta su repositorio de GitHub y, si hay una versión nueva, te avisa con una notificación (y te lo recuerda cada día hasta que actualices)."/>
                 <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/setAutoInstall" style="@style/Interruptor"
                     android:text="Instalar las actualizaciones solas"/>
                 <TextView style="@style/InterruptorAyuda" android:text="Baja la versión nueva en segundo plano, comprueba que sea la original (SHA-256 y firma) y la instala cuando no estás usando la app. En Android 12 o más nuevo no tenés que tocar nada; en versiones anteriores, Android te pide confirmar con un toque."/>

@@ -5,6 +5,20 @@ se instala encima de la anterior y conserva cuentas, datos y ajustes.
 
 ---
 
+## Guaraní al día 2.5 — 11 de diciembre de 2026
+
+**Revisa todos los días si hay una versión nueva y avisa**
+- Tarea diaria propia (WorkManager, cada 24 h, con internet): busca una versión nueva en el
+  repositorio aunque no haya cuenta cargada o la revisión de Guaraní esté en pausa, y la reintenta
+  más tarde si no hay conexión.
+- Notificación «Nueva versión de Guaraní al día: …» con las novedades y el botón **Actualizar
+  ahora**; si no se actualiza, un recordatorio por día que reemplaza al aviso anterior. Se borra
+  solo al actualizarse.
+- Sigue la instalación automática de la 2.1 (Android 12+ sin tocar nada).
+- 5 pruebas nuevas (96 en total).
+
+---
+
 ## Guaraní al día 2.4 — 11 de diciembre de 2026
 
 **Tablero más claro y profesional**

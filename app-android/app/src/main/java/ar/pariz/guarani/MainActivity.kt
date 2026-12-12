@@ -236,6 +236,7 @@ class MainActivity : AppCompatActivity() {
             when (hacer) {
                 "compartir" -> Compartir.enviarTexto(this, encabezadoCompartir() + datos, "Compartir calificación")
                 "agendar" -> agendar(datos)
+                "actualizar" -> { nav.selectedItemId = R.id.nav_dash; actualizarApp() }
             }
         }
         // Aviso de inscripción abierta: abre esa página de Guaraní (solo si es de la cuenta y usa https).

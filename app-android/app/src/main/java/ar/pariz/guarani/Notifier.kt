@@ -98,10 +98,11 @@ object Notifier {
 
     fun notify(c: Context, channel: String, title: String, text: String, lines: List<String> = emptyList(), tab: String = "dash",
                pid: String? = null, acciones: List<Accion> = emptyList(), subtexto: String = "", url: String? = null,
-               ir: String? = null, buscar: String? = null) {
+               ir: String? = null, buscar: String? = null, idFijo: Int? = null) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
-        val id = siguienteId(c)
+        // Con [idFijo], un aviso nuevo reemplaza al anterior del mismo tipo (por ejemplo, el de versión nueva).
+        val id = idFijo ?: siguienteId(c)
         // Cada aviso y cada botón tienen su propio código: así Android no mezcla el destino de un aviso con el de otro.
         fun abrir(req: Int, extra: (Intent) -> Unit): PendingIntent {
             val i = Intent(c, MainActivity::class.java).putExtra("tab", tab).putExtra("pid", pid).putExtra("url", url)
